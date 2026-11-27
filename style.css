@@ -171,14 +171,20 @@ body.ton-layout.ton-view-chat #sheld {
 }
 
 #ton-side .ton-logo {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--tonAccent);
-    color: var(--tonAccentInk);
-    font-size: .8em;
+    display: block;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #161433;
+}
+
+#ton-side .ton-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 #ton-side .ton-nav-main,

@@ -194,7 +194,7 @@ function sidebarHtml() {
         `<button class="ton-nav" data-nav="${key}" ${extra}><i class="fa-solid ${icon} fa-fw"></i><span>${label}</span></button>`;
     return `
     <aside id="ton-side" dir="${DIR}" lang="${LANG}">
-        <div class="ton-brand"><span class="ton-logo"><i class="fa-solid fa-star"></i></span><span>${tr('brand')}</span></div>
+        <div class="ton-brand"><span class="ton-logo"><img src="/scripts/extensions/third-party/soraya-theme/logo.png" alt=""></span><span>${tr('brand')}</span></div>
         <nav class="ton-nav-main">
             ${item('explore', 'fa-compass', tr('explore'))}
             ${item('chat', 'fa-comments', tr('currentChat'))}

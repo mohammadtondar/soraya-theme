@@ -1,33 +1,29 @@
-# Soraya Theme
+# Soraya
 
-تم گفتگوی ثریا برای [SillyTavern](https://github.com/SillyTavern/SillyTavern) نسخهٔ **1.19**. نوار کناری، صفحهٔ کاوش کاراکترها، و چت کارتی را جایگزین چیدمان پیش‌فرض می‌کند. هستهٔ SillyTavern را تغییر نمی‌دهد.
+![Soraya logo](logo.png)
 
-رابط از زبان انتخاب‌شده در SillyTavern پیروی می‌کند: فارسی راست‌به‌چپ، و زبان‌های دیگر (از جمله انگلیسی) چپ‌به‌راست با متن انگلیسی.
+Soraya is a chat theme for [SillyTavern](https://github.com/SillyTavern/SillyTavern) **1.19**. It replaces the default layout with a sidebar, an Explore page for your characters, and card-style messages. It does not modify SillyTavern's core files.
 
-## نصب
+The interface follows the language selected in SillyTavern. Persian uses a right-to-left layout and Persian labels. Every other language, including English, uses a left-to-right layout and English labels.
 
-در SillyTavern برو به **Extensions** و این آدرس را نصب کن:
+## Install
+
+In SillyTavern, open **Extensions** and install this address:
 
 ```
 https://github.com/mohammadtondar/soraya-theme
 ```
 
-یا پوشه را مستقیم کلون کن داخل افزونه‌های کاربر:
+Or clone the folder into the user extensions directory:
 
 ```
 data/<user>/extensions/soraya-theme
 ```
 
-بعد سرور را ری‌استارت کن و صفحه را تازه کن. برای برگشتن به ظاهر اصلی، افزونه را در پنل Extensions خاموش کن یا پوشه‌اش را حذف کن.
+Restart the server and reload the page. To restore the original interface, disable the extension in the Extensions panel or delete its folder.
 
-## سازگاری
+## Compatibility
 
-این تم به ساختار صفحهٔ SillyTavern 1.19 وصل است. روی نسخه‌های جدیدتر ممکن است چیدمان به‌هم بریزد.
+The layout is built against the SillyTavern 1.19 page structure. A newer SillyTavern release can break the layout.
 
-فونت فارسی [وزیرمتن](https://github.com/rastikerdar/vazirmatn) همراه تم است و مجوز جداگانه دارد: `fonts/OFL.txt`. بقیهٔ کد تحت GNU AGPL-3.0 است (`LICENSE`).
-
-## English
-
-Soraya is a third-party chat theme for SillyTavern 1.19. It adds a sidebar, an Explore home, and card-style messages without editing SillyTavern's core files. Persian uses a right-to-left layout. Every other UI language, including English, uses the left-to-right layout and English labels.
-
-Install it from the Extensions panel with `https://github.com/mohammadtondar/soraya-theme`, then restart SillyTavern and reload the page. Disable the extension to restore the original interface.
+The Persian font is [Vazirmatn](https://github.com/rastikerdar/vazirmatn), bundled under its own license in `fonts/OFL.txt`. The rest of this project is licensed under the GNU AGPL-3.0. See `LICENSE`.
