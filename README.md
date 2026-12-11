@@ -16,6 +16,38 @@ The interface follows the language selected in SillyTavern. Persian uses a right
 - **Profile (mobile)** — shortcuts to settings, the current chat, personas, World Info and the Soraya Store; the store shortcut shows only while its extension is enabled.
 - **Sidebar** — a create-character button; last-chat times now show minutes and hours, in Persian numerals when the interface is Persian.
 
+## Screenshots
+
+Persian interface, right-to-left. Mobile shots are 390 × 844, desktop shots are 1440 × 900.
+
+### Mobile
+
+| Explore | Explore sorted by name |
+| --- | --- |
+| ![Explore](screenshots/01-explore-mobile.png) | ![Explore sorted by name](screenshots/02-explore-sort-name-mobile.png) |
+| **Chats — conversations tab** | **Chats — characters tab** |
+| ![Chats tab](screenshots/03-chats-tab-chats-mobile.png) | ![Characters tab](screenshots/04-chats-tab-chars-mobile.png) |
+| **Chats — search** | **Chat header** |
+| ![Chats search](screenshots/05-chats-search-mobile.png) | ![Chat header](screenshots/06-chat-header-mobile.png) |
+| **Messages** | **Persona picker** |
+| ![Messages](screenshots/07-chat-messages-mobile.png) | ![Persona picker](screenshots/09-persona-sheet-mobile.png) |
+| **Profile** | **Message box tools** |
+| ![Profile](screenshots/11-profile-mobile.png) | ![Message box tools](screenshots/detail-inputtools-mobile.png) |
+| **Message tools** | **Bottom bar with the create button** |
+| ![Message tools](screenshots/detail-actions-mobile.png) | ![Bottom bar](screenshots/detail-bottombar-mobile.png) |
+| **Chat header, close-up** | **Quick replies hidden** |
+| ![Chat header close-up](screenshots/detail-chat-header-mobile.png) | ![Quick replies hidden](screenshots/detail-quickreplies-hidden-mobile.png) |
+
+### Desktop
+
+| Explore | Sidebar |
+| --- | --- |
+| ![Explore](screenshots/01-explore-desktop.png) | ![Sidebar](screenshots/02-sidebar-desktop.png) |
+| **Explore sorted by name** | **Recent chats** |
+| ![Explore sorted by name](screenshots/03-explore-sort-name-desktop.png) | ![Recent chats](screenshots/04-recent-desktop.png) |
+| **Chat** | **Profile** |
+| ![Chat](screenshots/05-chat-desktop.png) | ![Profile](screenshots/06-profile-desktop.png) |
+
 ## Install
 
 In SillyTavern, open **Extensions** and install this address:
