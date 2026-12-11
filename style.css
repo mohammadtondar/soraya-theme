@@ -1,5 +1,5 @@
-/* ===== Soraya Theme =====
-   Palette: pure-black canvas (#010101), yellow brand accent (#ffe11a) with black ink,
+/* ===== Soraya Theme — Emochi-inspired design language =====
+   Palette: pure-black canvas (#010101), purple brand accent (#c084fc) with dark ink,
    translucent white borders/fills, pill buttons, dark message bubbles.
    Base layout is LTR (sidebar on the left). Persian sets body[data-ton-dir="rtl"] and mirrors it.
    Internal `ton-` selectors/IDs are preserved so index.js keeps working unchanged. */
@@ -14,8 +14,8 @@
     --tonActive: rgba(255, 255, 255, .10);
     --tonText: #f1f1f1;
     --tonMuted: #989cb4;
-    --tonAccent: #ffe11a;
-    --tonAccentInk: #08090c;
+    --tonAccent: #c084fc;
+    --tonAccentInk: #16081f;
     --tonBorder: rgba(255, 255, 255, .09);
     --tonRadius: 16px;
 }
@@ -24,7 +24,7 @@
    Lives here (not in Custom CSS) so a stale browser tab saving settings can't erase it. */
 @font-face {
     font-family: 'Vazirmatn';
-    src: url('fonts/vazirmatn.ttf') format('truetype');
+    src: url('/user/files/vazirmatn.ttf') format('truetype');
     font-weight: 100 900;
     font-display: swap;
     unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
@@ -49,6 +49,17 @@ body.ton-layout #send_textarea {
 }
 
 /* ---------- Re-layout SillyTavern around the sidebar ---------- */
+/* The blurred chat backdrop is scaled up and the parked character panel sits
+   off-screen. SillyTavern relies on <body> overflow propagating to the viewport;
+   as soon as the root clips one axis, that propagation stops and <html> starts
+   scrolling the whole page, dragging the fixed theme layers out of view. So the
+   root clips both axes and carries a real viewport height itself. */
+html:has(body.ton-layout) {
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+}
+
 body.ton-layout {
     --topBarBlockSize: 0px;
 }
@@ -115,6 +126,8 @@ body.ton-layout .fillRight {
 }
 
 body.ton-layout .fillLeft {
+    left: auto !important;
+    right: 0 !important;
     width: min(440px, calc(100vw - var(--tonSide))) !important;
     border-radius: var(--tonRadius) 0 0 var(--tonRadius);
     box-shadow: -12px 0 40px rgba(0, 0, 0, .5);
@@ -131,7 +144,7 @@ body.ton-layout #sheld {
     max-height: 100dvh !important;
 }
 
-body.ton-layout.ton-view-explore #sheld {
+body.ton-layout.ton-content #sheld {
     visibility: hidden;
 }
 
@@ -343,8 +356,8 @@ body.ton-view-chat #ton-explore {
     min-height: 230px;
     overflow: hidden;
     background:
-        radial-gradient(circle at 75% 40%, rgba(255, 225, 26, .22), transparent 55%),
-        linear-gradient(270deg, #26240f 0%, #141409 55%, #010101 100%);
+        radial-gradient(circle at 75% 40%, rgba(192, 132, 252, .28), transparent 55%),
+        linear-gradient(270deg, #2a1244 0%, #140a22 55%, #010101 100%);
     border-bottom: 1px solid var(--tonBorder);
 }
 
@@ -365,7 +378,7 @@ body.ton-view-chat #ton-explore {
 .ton-hero p {
     margin: 0 0 20px;
     font-size: 1.08em;
-    color: #d8d5c2;
+    color: #d8d0e6;
 }
 
 .ton-hero-btn {
@@ -661,7 +674,7 @@ body.ton-view-chat #ton-explore {
     pointer-events: none;
 }
 
-body.ton-view-explore #ton-chatbg {
+body.ton-content #ton-chatbg {
     display: none;
 }
 
@@ -689,7 +702,7 @@ body.ton-layout {
     border-left: 1px solid var(--tonBorder);
 }
 
-body.ton-view-explore #ton-charpanel {
+body.ton-content #ton-charpanel {
     display: none;
 }
 
@@ -758,7 +771,7 @@ body.ton-view-explore #ton-charpanel {
     background: #26262b;
 }
 
-body.ton-view-explore #ton-cp-toggle {
+body.ton-content #ton-cp-toggle {
     display: none;
 }
 
@@ -935,6 +948,9 @@ body.ton-layout #chat {
     background: transparent !important;
     padding: 18px 6px 6px;
     scrollbar-width: thin;
+    /* Reserve the scrollbar on both edges: otherwise the message column loses its width
+       on one side only and the input pill looks wider than the messages. */
+    scrollbar-gutter: stable both-edges;
 }
 
 body.ton-layout #chat .mes {
@@ -1019,7 +1035,7 @@ body.ton-layout #chat .mes .mes_text q {
     font-weight: 700;
 }
 
-/* User message: dark bar with a trailing quote glyph */
+/* User message: dark bar with a trailing quote glyph, like the Emochi chat */
 body.ton-layout #chat .mes[is_user="true"] {
     background: rgba(255, 255, 255, .05) !important;
     width: fit-content;
@@ -1077,7 +1093,7 @@ body.ton-layout #chat .mes .mes_text p:last-child {
 
 .ton-ptools button:hover {
     color: var(--tonAccent);
-    border-color: rgba(255, 225, 26, .5);
+    border-color: rgba(192, 132, 252, .55);
 }
 
 .ton-membar {
@@ -1106,7 +1122,7 @@ body.ton-layout[data-ton-dir="rtl"] .ton-membar {
 
 .ton-membtn:hover {
     color: var(--tonAccent);
-    border-color: rgba(255, 225, 26, .5);
+    border-color: rgba(192, 132, 252, .55);
 }
 
 .soraya-hide-persona-desc {
@@ -1176,14 +1192,13 @@ body.ton-layout #chat .mes .swipe_right {
     color: var(--tonAccent);
 }
 
-body.ton-view-explore #ton-actions {
+body.ton-content #ton-actions {
     display: none;
 }
 
 /* Input: floating rounded pill */
 body.ton-layout #form_sheld {
     background: transparent !important;
-    padding: 0 6px 14px;
 }
 
 body.ton-layout #send_form {
@@ -1201,12 +1216,318 @@ body.ton-layout #send_textarea {
     color: var(--tonText) !important;
 }
 
+/* The pill keeps the phone's proportional inset at every width. A fixed 10px read as
+   "edge to edge" on desktop (and stuck out past the message cards, which lose the
+   scrollbar width on one side). 2.6% of the chat column = the phone's 10px at 390px. */
+body.ton-layout #form_sheld {
+    padding: 0 clamp(10px, 2.6%, 26px) 10px;
+}
+
+/* The box: text on top, tools under it (persona + AI Response PRO | menu + send). */
+body.ton-layout #send_form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+        "ta ta ta"
+        "tools left right";
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px !important;
+    border-radius: 22px !important;
+    background: rgba(38, 38, 44, .74) !important;
+    border: 1px solid rgba(255, 255, 255, .1) !important;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+}
+
+/* SillyTavern leaves <html> without dir; mirror the box from the theme's own direction. */
+body.ton-layout[data-ton-dir="rtl"] #send_form {
+    direction: rtl;
+}
+
+body.ton-layout #send_form > #file_form {
+    grid-area: ta;
+}
+
+body.ton-layout #nonQRFormItems {
+    display: contents;
+}
+
+body.ton-layout #leftSendForm,
+body.ton-layout #rightSendForm {
+    width: auto;
+    height: auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+}
+
+body.ton-layout #leftSendForm {
+    grid-area: left;
+}
+
+body.ton-layout #rightSendForm {
+    grid-area: right;
+}
+
+body.ton-layout #send_textarea {
+    grid-area: ta;
+    width: 100%;
+    min-height: 44px;
+    max-height: 132px;
+    box-sizing: border-box;
+    padding: 4px 2px !important;
+    font-size: 16px !important;
+    line-height: 1.6;
+    resize: none;
+}
+
+body.ton-layout #options_button {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .28);
+    color: #fff;
+    font-size: .95em;
+    cursor: pointer;
+}
+
+body.ton-layout #send_but {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--tonAccent);
+    color: var(--tonAccentInk);
+}
+
+/* SillyTavern shows the stop button only while generating; keep its own visibility. */
+body.ton-layout #mes_stop {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 50%;
+    color: #ff7b7b;
+}
+
+/* The extension's own button stays in the DOM; the pill below replaces it. */
+body.ton-layout #arp-open {
+    display: none;
+}
+
+/* Keep the tools row to the two pills plus SillyTavern's own menu button.
+   SillyTavern sets display:flex inline on this button, hence !important. */
+body.ton-layout #extensionsMenuButton {
+    display: none !important;
+}
+
+#ton-inputtools {
+    grid-area: tools;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.ton-itool {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 46%;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    color: #fff;
+    font-size: .84em;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* The style name is usually longer than the persona name: let it keep its width. */
+.ton-itool[data-action="arp"] {
+    max-width: 68%;
+}
+
+.ton-itool img.ton-itool-avatar {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ton-itool i {
+    flex-shrink: 0;
+    font-size: .95em;
+}
+
+.ton-itool .ton-itool-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ton-itool.on {
+    border-color: #f4d67b;
+    color: #f4d67b;
+}
+
+/* Persona picker: bottom sheet. */
+#ton-psheet {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: flex-end;
+}
+
+.ton-psheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .6);
+}
+
+.ton-psheet-panel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-height: 72dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    border-radius: 22px 22px 0 0;
+    background: #141416;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    color: var(--tonText);
+}
+
+.ton-psheet-grab {
+    width: 40px;
+    height: 4px;
+    margin: 2px auto 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .22);
+}
+
+.ton-psheet-panel h3 {
+    margin: 0 4px 10px;
+    font-size: 1em;
+    font-weight: 700;
+}
+
+.ton-psheet-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.ton-psheet-item {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    border-radius: 14px;
+    color: var(--tonText);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.ton-psheet-item img {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ton-psheet-item span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ton-psheet-item i {
+    color: var(--tonAccent);
+    opacity: 0;
+}
+
+.ton-psheet-item.active {
+    background: rgba(192, 132, 252, .12);
+}
+
+.ton-psheet-item.active i {
+    opacity: 1;
+}
+
+.ton-psheet-manage {
+    all: unset;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #1e1e22;
+    color: var(--tonText);
+    font-size: .92em;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+body.ton-layout.ton-layout #send_form {
+    grid-template-areas: "qr qr qr" "ta ta ta" "tools left right";
+}
+
+body.ton-layout #ton-inputtools {
+    display: flex;
+}
+
+body.ton-layout #qr--bar {
+    grid-area: qr;
+    min-width: 0;
+}
+
+body.ton-layout.ton-qr-hidden #qr--bar,
+body.ton-layout.ton-qr-hidden #qr--popout {
+    display: none !important;
+}
+
+body.ton-layout .ton-qr-toggle {
+    flex: 0 0 34px;
+    justify-content: center;
+    padding: 0;
+}
+
+@media (min-width: 701px) {
+    #ton-psheet { align-items: center; justify-content: center; }
+    .ton-psheet-panel { max-width: 480px; border-radius: 22px; padding-bottom: 16px; }
+}
+
+
 /* ---------- RTL mode (Persian / Arabic / Hebrew UI) ----------
    Follows SillyTavern's selected language via body[data-ton-dir]. The base layout above is LTR;
    when the UI language is RTL (e.g. fa), mirror the sidebar to the right and the char panel to the left. */
 body.ton-layout[data-ton-dir="rtl"] #top-settings-holder {
-    right: 0;
-    left: var(--tonSide);
+    right: var(--tonSide);
+    left: 0;
 }
 
 body.ton-layout[data-ton-dir="rtl"] #WorldInfo {
@@ -1222,6 +1543,8 @@ body.ton-layout[data-ton-dir="rtl"] .fillRight {
 }
 
 body.ton-layout[data-ton-dir="rtl"] .fillLeft {
+    left: 0 !important;
+    right: auto !important;
     border-radius: 0 var(--tonRadius) var(--tonRadius) 0;
     box-shadow: 12px 0 40px rgba(0, 0, 0, .5);
 }
@@ -1250,8 +1573,8 @@ body.ton-layout[data-ton-dir="rtl"] #ton-explore {
 
 body.ton-layout[data-ton-dir="rtl"] .ton-hero {
     background:
-        radial-gradient(circle at 25% 40%, rgba(255, 225, 26, .22), transparent 55%),
-        linear-gradient(90deg, #26240f 0%, #141409 55%, #010101 100%);
+        radial-gradient(circle at 25% 40%, rgba(192, 132, 252, .28), transparent 55%),
+        linear-gradient(90deg, #2a1244 0%, #140a22 55%, #010101 100%);
 }
 
 body.ton-layout[data-ton-dir="rtl"] .ton-hero-pic {
@@ -1378,15 +1701,91 @@ body.ton-layout.ton-view-recent .ton-grid {
     color: var(--tonMuted);
 }
 
-/* ---------- Medium screens: hide character panel ---------- */
+/* ---------- Phone-only pieces: hidden until the phone layout switches them on ---------- */
+#ton-side .ton-fab,
+.ton-sort,
+.ton-mhead,
+.ton-msearch,
+#ton-mchat-head,
+#ton-inputtools,
+.ton-pgear,
+.ton-phub,
+.ton-card-meta-m {
+    display: none;
+}
+
+.ton-tabsrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.ton-card-media {
+    position: absolute;
+    inset: 0;
+}
+
+/* Character panel slide-in for phones, where the panel is removed while hidden. */
+@keyframes ton-cp-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+}
+
+@keyframes ton-cp-in-rtl {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+}
+
+/* ---------- Medium screens: character panel becomes a slide-over ---------- */
 @media (max-width: 1300px) {
     :root {
         --tonCP: 0px;
     }
 
-    #ton-charpanel,
-    #ton-cp-toggle {
-        display: none !important;
+    /* Keep the panel available at every width: it overlays the chat instead of vanishing. */
+    body.ton-view-chat #ton-charpanel {
+        width: min(380px, 86vw);
+        display: flex !important;
+        transform: translateX(100%);
+        transition: transform .28s ease;
+        box-shadow: -16px 0 50px rgba(0, 0, 0, .55);
+        z-index: 3200;
+    }
+
+    body.ton-view-chat:not(.ton-cp-hidden) #ton-charpanel {
+        transform: translateX(0);
+    }
+
+    body.ton-view-chat:not(.ton-cp-hidden) #ton-cp-toggle {
+        right: calc(min(380px, 86vw) + 12px);
+        z-index: 3210;
+    }
+
+    /* RTL: the panel docks on the left edge, so it slides out to the left. */
+    body.ton-layout[data-ton-dir="rtl"].ton-view-chat #ton-charpanel {
+        transform: translateX(-100%);
+        box-shadow: 16px 0 50px rgba(0, 0, 0, .55);
+    }
+
+    body.ton-layout[data-ton-dir="rtl"].ton-view-chat:not(.ton-cp-hidden) #ton-charpanel {
+        transform: translateX(0);
+    }
+
+    body.ton-layout[data-ton-dir="rtl"].ton-view-chat:not(.ton-cp-hidden) #ton-cp-toggle {
+        right: auto;
+        left: calc(min(380px, 86vw) + 12px);
+    }
+
+    body.ton-view-chat:not(.ton-cp-hidden) #ton-cp-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    #ton-chatbg {
+        filter: blur(55px) brightness(.2) saturate(1.1);
     }
 }
 
@@ -1460,19 +1859,93 @@ body.ton-layout.ton-view-recent .ton-grid {
     display: none;
 }
 
+/* ---------- SillyTavern's mobile stylesheet takes over at 1000px ----------
+   From 1000px down SillyTavern pins <body> with position:fixed and forces the chat
+   column, drawers and side panels to full width with !important. <html> carries a
+   transform, so every position:fixed layer resolves against it, and once <body>
+   leaves the flow that box collapses to zero height — the whole theme disappears.
+   Give the root a real viewport height and take the layout back. */
+@media (min-width: 701px) and (max-width: 1000px) {
+    body.ton-layout {
+        overflow-x: hidden;
+        touch-action: auto;
+    }
+
+    #ton-explore,
+    #ton-profile,
+    #ton-settings,
+    #ton-store {
+        touch-action: pan-y;
+    }
+
+    /* Floating drawers stay inside the content area instead of spanning the window. */
+    body.ton-layout .drawer-content:not(.fillLeft):not(.fillRight):not(.maximized) {
+        position: absolute !important;
+        top: 14px !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: min(860px, calc(100% - 28px)) !important;
+        min-width: 0 !important;
+        max-width: calc(100% - 28px) !important;
+        max-height: calc(100dvh - 28px) !important;
+        margin: 0 auto !important;
+    }
+
+    /* Side panels keep docking beside the sidebar and on the far edge. */
+    body.ton-layout #right-nav-panel:not(.maximized),
+    body.ton-layout .fillRight:not(.maximized) {
+        position: fixed !important;
+        top: 0 !important;
+        left: var(--tonSide) !important;
+        right: auto !important;
+        width: min(440px, calc(100vw - var(--tonSide))) !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+    }
+
+    body.ton-layout #left-nav-panel:not(.maximized),
+    body.ton-layout .fillLeft:not(.maximized) {
+        position: fixed !important;
+        top: 0 !important;
+        left: auto !important;
+        right: 0 !important;
+        width: min(440px, calc(100vw - var(--tonSide))) !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+    }
+
+    body.ton-layout[data-ton-dir="rtl"] #right-nav-panel:not(.maximized),
+    body.ton-layout[data-ton-dir="rtl"] .fillRight:not(.maximized) {
+        left: auto !important;
+        right: var(--tonSide) !important;
+    }
+
+    body.ton-layout[data-ton-dir="rtl"] #left-nav-panel:not(.maximized),
+    body.ton-layout[data-ton-dir="rtl"] .fillLeft:not(.maximized) {
+        left: 0 !important;
+        right: auto !important;
+    }
+}
+
 /* ---------- Phones: bottom navigation + full-width content ---------- */
 @media (max-width: 700px) {
     :root {
         --tonSide: 0px;
         --tonCP: 0px;
-        --tonMobileNav: calc(68px + env(safe-area-inset-bottom, 0px));
+        --tonMobileNav: calc(64px + env(safe-area-inset-bottom, 0px));
+        --tonMHead: 56px;
     }
 
     /* SillyTavern fixes <body> on phones; give the transformed root a real viewport height. */
     html:has(body.ton-layout) {
         height: 100%;
         height: 100dvh;
-        overflow-x: hidden;
     }
 
     body.ton-layout {
@@ -1549,7 +2022,7 @@ body.ton-layout.ton-view-recent .ton-grid {
     }
 
 
-    /* Five equal destinations, with labels kept visible for easier tapping. */
+    /* Five icon slots, no labels; the centre button creates a character. */
     #ton-side,
     body.ton-layout[data-ton-dir="rtl"] #ton-side {
         top: auto;
@@ -1560,12 +2033,13 @@ body.ton-layout.ton-view-recent .ton-grid {
         height: var(--tonMobileNav);
         flex-direction: row;
         align-items: stretch;
+        justify-content: space-between;
         gap: 0;
-        padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+        padding: 0 6px env(safe-area-inset-bottom, 0px);
         border: 0;
-        border-top: 1px solid var(--tonBorder);
-        background: rgba(10, 10, 12, .98);
-        box-shadow: 0 -8px 24px rgba(0, 0, 0, .28);
+        border-top: 1px solid rgba(255, 255, 255, .07);
+        background: #000;
+        box-shadow: none;
     }
 
     #ton-side .ton-brand,
@@ -1573,172 +2047,168 @@ body.ton-layout.ton-view-recent .ton-grid {
     #ton-side .ton-chats-head,
     #ton-side .ton-chats,
     #ton-side .ton-chats-empty,
-    #ton-side .ton-profile,
-    #ton-side .ton-chev {
+    #ton-side .ton-chev,
+    #ton-side [data-nav="chat"],
+    #ton-side [data-nav="personas"],
+    #ton-side [data-nav="worlds"],
+    #ton-side [data-nav="settings"],
+    #ton-side #soraya-store-sidebar-item {
         display: none !important;
     }
 
-    #ton-side .ton-nav-main {
-        display: flex;
-        flex: 1;
-        flex-direction: row;
-        align-items: stretch;
-        gap: 0;
+    /* Flatten the sidebar groups so every destination is a direct slot of the bar. */
+    #ton-side .ton-nav-main,
+    #ton-side .ton-side-bottom {
+        display: contents;
+    }
+
+    #ton-side .ton-nav {
+        flex: 1 1 0;
         min-width: 0;
-    }
-
-    #ton-side .ton-nav-main > .ton-nav {
-        flex: 1 1 25%;
-    }
-
-    #ton-side .ton-nav-main [data-nav="personas"],
-    #ton-side .ton-nav-main [data-nav="worlds"] {
-        display: none !important;
-    }
-
-    #ton-side .ton-nav,
-    #ton-side .ton-sub .ton-nav {
-        box-sizing: border-box;
+        min-height: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 4px;
-        min-width: 0;
-        min-height: 56px;
-        padding: 5px 2px;
-        border-radius: 12px;
-        font-size: .7em;
-        line-height: 1.25;
-        text-align: center;
+        gap: 0;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        color: rgba(255, 255, 255, .45);
+        font-size: 1em;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
     }
 
     #ton-side .ton-nav > span {
-        display: block;
-        max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        display: none;
     }
 
     #ton-side .ton-nav i.fa-fw {
         margin: 0;
-        font-size: 1.55em;
+        font-size: 1.5em;
+        opacity: 1;
     }
 
     #ton-side .ton-nav.active {
-        color: var(--tonAccent);
-        background: var(--tonActive);
+        color: #fff;
+        background: transparent;
     }
 
-    #ton-side .ton-side-bottom {
-        display: block;
-        flex: 0 0 20%;
-        width: 20%;
-        height: 100%;
-        margin: 0;
-    }
+    #ton-side .ton-nav[data-nav="explore"] { order: 1; }
+    #ton-side .ton-nav[data-nav="recent"] { order: 2; }
+    #ton-side .ton-nav[data-nav="characters"] { order: 4; }
 
-    #ton-side .ton-settings,
-    #ton-side .ton-settings > .ton-nav {
-        width: 100%;
-        height: 100%;
-    }
-
-    /* Settings and secondary destinations open as a thumb-friendly sheet. */
-    #ton-side .ton-sub {
-        position: fixed;
-        right: 8px;
-        bottom: calc(var(--tonMobileNav) + 8px);
-        left: 8px;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        max-height: 0;
-        padding: 0 8px;
-        overflow: hidden;
-        visibility: hidden;
-        opacity: 0;
-        transform: translateY(8px);
-        background: #141416;
-        border: 1px solid transparent;
-        border-radius: 20px;
-        box-shadow: 0 16px 48px rgba(0, 0, 0, .55);
-        transition: max-height .2s ease, opacity .15s ease, transform .2s ease, padding .2s ease;
-    }
-
-    #ton-side .ton-settings[data-open="true"] .ton-sub {
-        max-height: min(60dvh, 430px);
-        padding: 8px;
-        overflow-y: auto;
-        visibility: visible;
-        touch-action: pan-y;
-        opacity: 1;
-        transform: translateY(0);
-        border-color: var(--tonBorder);
-    }
-
-    #ton-side .ton-sub .ton-nav,
-    #ton-side .ton-sub [data-mobile-only] {
-        display: flex;
-        flex-direction: row;
-        justify-content: flex-start;
-        gap: 10px;
-        min-height: 50px;
-        padding: 10px 12px;
-        background: var(--tonCard);
-        border: 1px solid var(--tonBorder);
-        font-size: .82em;
-        text-align: start;
-    }
-
-    #ton-side .ton-sub .ton-nav i.fa-fw {
-        font-size: 1.15em;
-    }
-
-    /* Compact Explore hero and a two-column card grid. */
-    .ton-hero {
-        min-height: 170px;
-        padding-top: env(safe-area-inset-top, 0px);
-    }
-
-    .ton-hero-text {
-        width: 100%;
-        max-width: none;
-        padding: 22px 16px 20px;
-    }
-
-    .ton-hero h1 {
-        margin-bottom: 8px;
-        font-size: 1.5em;
-        line-height: 1.5;
-    }
-
-    .ton-hero p {
-        margin-bottom: 16px;
-        font-size: .9em;
-        line-height: 1.8;
-    }
-
-    .ton-hero-btn {
-        max-width: 100%;
-        min-height: 44px;
+    #ton-side .ton-fab {
+        all: unset;
         box-sizing: border-box;
-        padding: 10px 18px;
+        order: 3;
+        flex: 0 0 auto;
+        align-self: center;
+        width: 62px;
+        height: 40px;
+        margin: -18px 8px 0;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        background: var(--tonAccent);
+        color: var(--tonAccentInk);
+        font-size: 1.2em;
+        cursor: pointer;
+        box-shadow: 0 8px 22px rgba(192, 132, 252, .32);
         touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
     }
 
-    .ton-hero-btn span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    #ton-side .ton-profile {
+        order: 5;
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    #ton-side .ton-profile-text {
+        display: none;
+    }
+
+    #ton-side .ton-profile-img {
+        width: 30px;
+        height: 30px;
+        opacity: .5;
+    }
+
+    #ton-side .ton-profile.active .ton-profile-img {
+        opacity: 1;
+        box-shadow: 0 0 0 2px var(--tonAccent);
+    }
+
+    /* Explore: search on top, text tabs, two-column masonry of picture-over-text cards. */
+    .ton-hero {
+        display: none;
     }
 
     .ton-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 8px;
+        background: var(--tonBg);
+    }
+
+    .ton-tabsrow {
+        display: flex;
+        align-items: center;
         gap: 8px;
-        padding: 12px 12px 8px;
+        min-width: 0;
+    }
+
+    .ton-chips {
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 20px;
+        padding: 0 2px;
+        scrollbar-width: none;
+    }
+
+    .ton-chip {
+        padding: 6px 0;
+        border-radius: 0;
+        font-size: 1.06em;
+        color: rgba(255, 255, 255, .45);
+        touch-action: manipulation;
+    }
+
+    .ton-chip.active {
+        background: transparent;
+        color: #fff;
+        font-weight: 800;
+    }
+
+    .ton-sort {
+        all: unset;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        color: rgba(255, 255, 255, .55);
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    .ton-sort.on {
+        color: var(--tonAccent);
     }
 
     .ton-search {
@@ -1748,6 +2218,8 @@ body.ton-layout.ton-view-recent .ton-grid {
         min-height: 44px;
         box-sizing: border-box;
         padding: 9px 14px;
+        background: #1a1a1d;
+        border-color: transparent;
     }
 
     .ton-search input {
@@ -1756,52 +2228,97 @@ body.ton-layout.ton-view-recent .ton-grid {
         font-size: 16px;
     }
 
-    .ton-chips {
-        width: 100%;
-        flex: none;
-        padding-bottom: 2px;
-    }
-
-    .ton-chip {
-        min-height: 40px;
-        box-sizing: border-box;
-        padding: 8px 14px;
-        font-size: .86em;
-        touch-action: manipulation;
-    }
-
     .ton-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        padding: 6px 12px 18px;
+        display: block;
+        column-count: 2;
+        column-gap: 10px;
+        padding: 4px 12px 24px;
     }
 
     .ton-card {
+        display: flex;
+        flex-direction: column;
+        aspect-ratio: auto;
         min-width: 0;
+        margin: 0 0 10px;
+        break-inside: avoid;
         border-radius: 14px;
+        background: #141416;
+        border: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    .ton-card-media {
+        position: relative;
+        inset: auto;
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+    }
+
+    .ton-card-media img {
+        object-position: center 15%;
+    }
+
+    .ton-card-shade {
+        background: linear-gradient(to top, rgba(0, 0, 0, .6), transparent 42%);
+    }
+
+    .ton-card-meta-d {
+        display: none;
+    }
+
+    .ton-card-meta-m {
+        position: absolute;
+        bottom: 8px;
+        inset-inline-start: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin: 0;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, .5);
+        font-size: .72em;
+        color: #fff;
     }
 
     .ton-card-body {
-        padding: 10px;
+        position: relative;
+        inset: auto;
+        padding: 10px 10px 12px;
+        color: var(--tonText);
     }
 
     .ton-card h3 {
-        font-size: 1em;
+        margin: 0 0 4px;
+        font-size: .98em;
         line-height: 1.5;
     }
 
-    .ton-card-meta {
-        font-size: .72em;
-    }
-
     .ton-card p {
-        margin-bottom: 0;
-        font-size: .76em;
+        margin: 0 0 8px;
+        font-size: .78em;
         line-height: 1.6;
+        color: #9a9aa3;
     }
 
     .ton-card-tags {
-        display: none;
+        display: flex;
+        gap: 5px;
+    }
+
+    .ton-card .ton-tag {
+        padding: 3px 9px;
+        font-size: .7em;
+        background: #26262b;
+        color: #cfcfd6;
+    }
+
+    .ton-card.ton-card-new {
+        display: grid;
+        place-items: center;
+        min-height: 150px;
+        border: 1px dashed rgba(255, 255, 255, .16);
+        background: transparent;
     }
 
     .ton-new-inner {
@@ -1817,41 +2334,262 @@ body.ton-layout.ton-view-recent .ton-grid {
         font-size: 1.5em;
     }
 
+    .ton-empty {
+        column-span: all;
+    }
+
+    /* Chats screen: big text tabs, search, plain rows with round avatars. */
     #soraya-recent {
-        padding: 4px 12px 24px;
+        padding: 0 0 24px;
     }
 
     #soraya-recent .soraya-recent-title {
-        margin: 14px 2px 12px;
-        font-size: 1.15em;
+        display: none;
     }
 
-    .soraya-recent-item {
-        gap: 10px;
-        min-height: 68px;
-        padding: 9px 10px;
-        border-radius: 14px;
+    .ton-mhead {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 10px;
+        background: var(--tonBg);
+    }
+
+    .ton-mtabs {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        min-width: 0;
+    }
+
+    .ton-mtab {
+        all: unset;
+        white-space: nowrap;
+        font-size: 1.5em;
+        font-weight: 500;
+        color: rgba(255, 255, 255, .4);
+        cursor: pointer;
         touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .ton-mtab.active {
+        color: #fff;
+        font-weight: 800;
+    }
+
+    .ton-micon {
+        all: unset;
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 1.1em;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .ton-msearch {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 16px 10px;
+        padding: 9px 14px;
+        border-radius: 999px;
+        background: #1a1a1d;
+        color: var(--tonMuted);
+    }
+
+    .ton-msearch[hidden] {
+        display: none;
+    }
+
+    .ton-msearch input {
+        all: unset;
+        flex: 1;
+        min-width: 0;
+        color: var(--tonText);
+        font-family: inherit;
+        font-size: 16px;
+    }
+
+    .soraya-recent-list {
+        gap: 0;
+    }
+
+    .soraya-recent-item,
+    .soraya-recent-item:hover {
+        align-items: center;
+        gap: 14px;
+        min-height: 0;
+        padding: 12px 16px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .soraya-recent-item:active {
+        background: rgba(255, 255, 255, .05);
+    }
+
+    .soraya-recent-item.active {
+        background: rgba(192, 132, 252, .07);
     }
 
     .soraya-recent-item img {
-        width: 46px;
-        height: 46px;
-        border-radius: 12px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+    }
+
+    .soraya-recent-body {
+        gap: 3px;
     }
 
     .soraya-recent-body b {
-        font-size: .95em;
+        font-size: 1.02em;
+        font-weight: 700;
     }
 
-    .soraya-recent-body small,
+    .soraya-recent-body small {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        white-space: normal;
+        overflow: hidden;
+        font-size: .86em;
+        line-height: 1.5;
+        color: #8e8e98;
+        unicode-bidi: plaintext;
+    }
+
     .soraya-recent-item .soraya-recent-date {
-        font-size: .75em;
+        align-self: flex-start;
+        padding-top: 3px;
+        font-size: .78em;
+        color: #7a7a84;
     }
 
-    /* Chat stays readable without hover, including message actions. */
+    /* Chat: header strip, dark bubbles, round actions, tools inside the message box. */
+    body.ton-layout.ton-view-chat #sheld,
+    body.ton-layout[data-ton-dir="rtl"].ton-view-chat #sheld {
+        top: calc(var(--tonMHead) + env(safe-area-inset-top, 0px)) !important;
+        height: calc(100dvh - var(--tonMobileNav) - var(--tonMHead) - env(safe-area-inset-top, 0px)) !important;
+        max-height: calc(100dvh - var(--tonMobileNav) - var(--tonMHead) - env(safe-area-inset-top, 0px)) !important;
+    }
+
+    #ton-cp-toggle {
+        display: none;
+    }
+
+    /* Park the character panel by removing it: an off-screen panel would widen the page. */
+    body.ton-view-chat.ton-cp-hidden #ton-charpanel {
+        display: none !important;
+    }
+
+    body.ton-view-chat:not(.ton-cp-hidden) #ton-charpanel {
+        animation: ton-cp-in .26s ease both;
+    }
+
+    body.ton-layout[data-ton-dir="rtl"].ton-view-chat:not(.ton-cp-hidden) #ton-charpanel {
+        animation-name: ton-cp-in-rtl;
+    }
+
+    #ton-mchat-head {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 2900;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        height: calc(var(--tonMHead) + env(safe-area-inset-top, 0px));
+        padding: env(safe-area-inset-top, 0px) 10px 0;
+        box-sizing: border-box;
+        background: rgba(1, 1, 1, .74);
+        backdrop-filter: blur(14px);
+        color: #fff;
+    }
+
+    body.ton-layout.ton-view-chat #ton-mchat-head {
+        display: flex;
+    }
+
+    .ton-mback {
+        all: unset;
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        font-size: 1.05em;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body.ton-layout[data-ton-dir="rtl"] .ton-mback i {
+        transform: scaleX(-1);
+    }
+
+    .ton-mavatar {
+        flex-shrink: 0;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center 15%;
+    }
+
+    .ton-mtitles {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        line-height: 1.25;
+    }
+
+    .ton-mname {
+        font-size: 1em;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .ton-msub {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: .78em;
+        color: rgba(255, 255, 255, .6);
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .ton-msub span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #ton-mchat-head .ton-micon {
+        background: rgba(255, 255, 255, .08);
+    }
+
     #ton-chatbg {
-        filter: brightness(.25) saturate(1.05);
+        filter: blur(38px) brightness(.45) saturate(1.2);
         transform: none;
     }
 
@@ -1864,14 +2602,16 @@ body.ton-layout.ton-view-recent .ton-grid {
 
     body.ton-layout #chat .mes,
     body.ton-layout #chat .mes.last_mes {
-        padding: 13px 14px 48px !important;
+        padding: 13px 14px 46px !important;
         margin-bottom: 9px !important;
         border-radius: 16px;
+        background: rgba(17, 17, 19, .9) !important;
     }
 
     body.ton-layout #chat .mes[is_user="true"] {
         max-width: 88%;
         border-radius: 16px 16px 6px 16px;
+        background: rgba(42, 42, 48, .92) !important;
     }
 
     body.ton-layout #chat .mes[is_user="true"]::after {
@@ -1920,66 +2660,123 @@ body.ton-layout.ton-view-recent .ton-grid {
 
     #ton-actions.show {
         flex-wrap: wrap;
-        gap: 7px;
-        padding: 0 8px 8px;
-    }
-
-    #ton-actions .ton-pills {
-        flex: 1 1 100%;
+        align-items: center;
         gap: 8px;
-    }
-
-    #ton-actions .ton-pills button {
-        flex: 1;
-        min-height: 42px;
-        padding: 8px 12px;
-        touch-action: manipulation;
-    }
-
-    #ton-actions .ton-mestools {
-        flex: 1 1 100%;
-        max-width: 100%;
-        margin: 0;
-        padding: 3px 5px;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-
-    #ton-actions .ton-mestools .ton-mestool {
-        flex: 0 0 38px;
-        width: 38px;
-        height: 38px;
+        padding: 0 10px 8px;
     }
 
     #ton-typing {
+        flex: 1 1 100%;
         max-width: 100%;
         box-sizing: border-box;
         font-size: .85em;
     }
 
-    body.ton-layout #form_sheld {
-        padding: 0 8px 8px;
+    #ton-actions .ton-pills {
+        flex: 0 0 auto;
+        gap: 8px;
     }
 
-    body.ton-layout #send_form {
-        padding: 4px 6px !important;
-        border-radius: 20px !important;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, .3);
-    }
-
-    body.ton-layout #send_textarea {
-        min-height: 44px;
-        max-height: 120px;
+    #ton-actions .ton-pills button {
+        all: unset;
         box-sizing: border-box;
-        padding: 9px 6px !important;
-        font-size: 16px !important;
-        line-height: 1.6;
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+        min-height: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: rgba(20, 20, 24, .78);
+        border: 1px solid rgba(255, 255, 255, .09);
+        color: #fff;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
     }
 
-    body.ton-layout #send_but,
-    body.ton-layout #mes_stop {
-        min-width: 40px;
-        min-height: 40px;
+    #ton-actions .ton-pills button .ton-pill-label {
+        display: none;
+    }
+
+    #ton-actions .ton-pills button:disabled {
+        opacity: .4;
+    }
+
+    #ton-actions .ton-mestools {
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        gap: 8px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    #ton-actions .ton-mestools .ton-mestool {
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+        background: rgba(20, 20, 24, .78);
+        border: 1px solid rgba(255, 255, 255, .09);
+        color: #fff;
+    }
+
+    /* Profile hub: settings gear + the destinations the bottom bar no longer holds. */
+    .ton-pgear {
+        all: unset;
+        position: absolute;
+        top: calc(env(safe-area-inset-top, 0px) + 12px);
+        inset-inline-end: 14px;
+        z-index: 6;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .08);
+        color: #fff;
+        font-size: 1.05em;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    .ton-phub {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 14px 14px 0;
+    }
+
+    .ton-phub-btn {
+        all: unset;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: var(--tonCard);
+        border: 1px solid var(--tonBorder);
+        color: var(--tonText);
+        font-size: .92em;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    .ton-phub-btn i {
+        color: var(--tonAccent);
+    }
+
+    .ton-phub-btn span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 }
 
@@ -2032,4 +2829,391 @@ body.ton-layout.ton-view-recent .ton-grid {
 body[data-ton-dir="rtl"] #soraya-appearance-div textarea {
     direction: rtl;
     text-align: right;
+}
+
+
+/* ===== Settings drawers, popups and form controls =====
+   SillyTavern's own panels (API, AI Response, Formatting, UI, Extensions,
+   World Info, character manager) ship with the stock blue/grey theme.
+   Re-skin them with the Soraya palette so the whole app matches. */
+
+body.ton-layout .drawer-content,
+body.ton-layout .popup,
+body.ton-layout .toast {
+    --SmartThemeBodyColor: var(--tonText);
+    --SmartThemeEmColor: var(--tonMuted);
+    --SmartThemeQuoteColor: var(--tonAccent);
+    --SmartThemeUnderlineColor: var(--tonAccent);
+    --SmartThemeBorderColor: var(--tonBorder);
+    --SmartThemeBlurTintColor: var(--tonPanel);
+    --SmartThemeShadowColor: rgba(0, 0, 0, .55);
+    --black30a: var(--tonCard);
+    --white30a: var(--tonActive);
+    color: var(--tonText);
+}
+
+body.ton-layout .drawer-content,
+body.ton-layout .popup {
+    background-color: var(--tonPanel);
+    border: 1px solid var(--tonBorder);
+}
+
+@media (min-width: 701px) {
+    body.ton-layout .drawer-content:not(.fillLeft):not(.fillRight) {
+        border-radius: var(--tonRadius);
+    }
+}
+
+/* Panel chrome */
+body.ton-layout .drawer-content .drawer-header,
+body.ton-layout .drawer-content .drag-grabber {
+    color: var(--tonMuted);
+    background: transparent;
+    border: 0;
+}
+
+body.ton-layout .drawer-content h3,
+body.ton-layout .popup h3 {
+    color: var(--tonText);
+    font-weight: 700;
+}
+
+body.ton-layout .drawer-content h4,
+body.ton-layout .popup h4 {
+    color: var(--tonMuted);
+    font-weight: 600;
+}
+
+body.ton-layout .drawer-content .toggle-description,
+body.ton-layout .drawer-content small,
+body.ton-layout .popup .toggle-description {
+    color: var(--tonMuted);
+}
+
+body.ton-layout .drawer-content .inline-drawer-toggle {
+    border-radius: 10px;
+    padding: 4px 8px;
+    transition: background-color .15s ease;
+}
+
+body.ton-layout .drawer-content .inline-drawer-toggle:hover {
+    background-color: var(--tonHover);
+}
+
+body.ton-layout .drawer-content a,
+body.ton-layout .popup a {
+    color: var(--tonAccent);
+}
+
+body.ton-layout .drawer-content hr,
+body.ton-layout .popup hr {
+    border-color: var(--tonBorder);
+}
+
+/* Text fields, selects, textareas */
+body.ton-layout .drawer-content .text_pole,
+body.ton-layout .drawer-content select,
+body.ton-layout .drawer-content textarea,
+body.ton-layout .popup .text_pole,
+body.ton-layout .popup textarea {
+    background-color: var(--tonCard);
+    border: 1px solid var(--tonBorder);
+    border-radius: 10px;
+    color: var(--tonText);
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+body.ton-layout .drawer-content .text_pole:focus,
+body.ton-layout .drawer-content textarea:focus,
+body.ton-layout .drawer-content select:focus,
+body.ton-layout .popup .text_pole:focus,
+body.ton-layout .popup textarea:focus {
+    border-color: var(--tonAccent);
+    box-shadow: 0 0 0 3px rgba(192, 132, 252, .16);
+    outline: none;
+}
+
+body.ton-layout .drawer-content ::placeholder,
+body.ton-layout .popup ::placeholder {
+    color: rgba(152, 156, 180, .75);
+}
+
+/* Buttons */
+body.ton-layout .drawer-content .menu_button,
+body.ton-layout .popup .menu_button {
+    background-color: var(--tonCard);
+    border: 1px solid var(--tonBorder);
+    border-radius: 999px;
+    color: var(--tonText);
+    padding: 4px 14px;
+    filter: none;
+}
+
+body.ton-layout .drawer-content .menu_button:not(.disabled):not([disabled]):hover,
+body.ton-layout .drawer-content .menu_button.active,
+body.ton-layout .popup .menu_button:hover {
+    background-color: var(--tonActive);
+    border-color: rgba(192, 132, 252, .5);
+}
+
+/* Sliders and toggles */
+body.ton-layout .drawer-content .neo-range-slider {
+    background: rgba(255, 255, 255, .16) !important;
+    box-shadow: none !important;
+}
+
+body.ton-layout .drawer-content input[type="range"]::-webkit-slider-thumb {
+    background-color: var(--tonAccent);
+}
+
+body.ton-layout .drawer-content input[type="checkbox"],
+body.ton-layout .drawer-content input[type="radio"] {
+    accent-color: var(--tonAccent);
+}
+
+/* Select2 dropdowns render on <body>, outside the panel */
+body.ton-layout .select2-container .select2-selection--single,
+body.ton-layout .select2-container .select2-selection--multiple {
+    background-color: var(--tonCard);
+    border: 1px solid var(--tonBorder);
+    border-radius: 10px;
+    color: var(--tonText);
+}
+
+body.ton-layout .select2-container .select2-selection__rendered {
+    color: var(--tonText);
+}
+
+body.ton-layout .select2-dropdown {
+    background-color: var(--tonCard);
+    border: 1px solid var(--tonBorder);
+    border-radius: 12px;
+    color: var(--tonText);
+}
+
+body.ton-layout .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+    background-color: var(--tonActive);
+    color: var(--tonText);
+}
+
+/* Scrollbars inside the panels */
+body.ton-layout .drawer-content ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+body.ton-layout .drawer-content ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, .14);
+    border-radius: 999px;
+}
+
+body.ton-layout .drawer-content ::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* ===== Character panel overlay backdrop (slide-over on medium screens) ===== */
+#ton-cp-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, .5);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .2s ease, visibility .2s ease;
+}
+
+/* ===== Profile page (Emochi-style: header + tabs + creations grid) ===== */
+#ton-profile,
+#ton-settings {
+    position: fixed;
+    top: 0;
+    left: var(--tonSide);
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    overflow-y: auto;
+    background: var(--tonBg);
+    color: var(--tonText);
+    box-sizing: border-box;
+    display: none;
+}
+
+body.ton-layout[data-ton-dir="rtl"] #ton-profile,
+body.ton-layout[data-ton-dir="rtl"] #ton-settings {
+    left: 0;
+    right: var(--tonSide);
+}
+
+body.ton-view-profile #ton-profile { display: block; }
+body.ton-view-settings #ton-settings { display: block; }
+body.ton-view-profile #ton-explore,
+body.ton-view-settings #ton-explore { display: none; }
+
+.ton-profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 40px 32px 26px;
+    background:
+        radial-gradient(circle at 82% 30%, rgba(192, 132, 252, .22), transparent 55%),
+        linear-gradient(180deg, #140a22, #010101);
+    border-bottom: 1px solid var(--tonBorder);
+}
+
+.ton-avatar-wrap {
+    width: 108px;
+    height: 108px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--tonAccent);
+    box-shadow: 0 0 26px rgba(192, 132, 252, .35);
+    background: #161433;
+}
+
+.ton-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ton-profile-head { min-width: 0; }
+
+.ton-profile-title {
+    margin: 0 0 14px;
+    font-size: 2em;
+    font-weight: 800;
+    unicode-bidi: plaintext;
+    text-align: start;
+}
+
+.ton-profile-stats { display: flex; gap: 28px; }
+
+.ton-profile-stats > div { display: flex; flex-direction: column; gap: 2px; }
+
+.ton-profile-stats b { font-size: 1.4em; font-weight: 800; }
+
+.ton-profile-stats small { color: var(--tonMuted); font-size: .82em; }
+
+.ton-ptabs {
+    display: flex;
+    gap: 8px;
+    padding: 18px 28px 4px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: linear-gradient(var(--tonBg) 80%, transparent);
+}
+
+.ton-ptab {
+    all: unset;
+    white-space: nowrap;
+    padding: 9px 18px;
+    border-radius: 999px;
+    color: var(--tonMuted);
+    cursor: pointer;
+    font-size: .98em;
+    transition: background .15s, color .15s;
+}
+
+.ton-ptab:hover { color: var(--tonText); }
+
+.ton-ptab.active { background: var(--tonActive); color: var(--tonText); font-weight: 700; }
+
+.ton-profile-grid { padding: 10px 28px 40px; }
+
+/* ===== Settings page (grouped rows that open existing panels) ===== */
+.ton-settings-title {
+    margin: 0;
+    padding: 34px 32px 10px;
+    font-size: 1.9em;
+    font-weight: 800;
+}
+
+.ton-settings-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 6px 20px 50px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.ton-set-group-title {
+    margin: 0 6px 8px;
+    font-size: .98em;
+    font-weight: 700;
+    color: var(--tonMuted);
+}
+
+.ton-set-rows {
+    display: flex;
+    flex-direction: column;
+    background: var(--tonCard);
+    border: 1px solid var(--tonBorder);
+    border-radius: var(--tonRadius);
+    overflow: hidden;
+}
+
+.ton-set-row {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 18px;
+    cursor: pointer;
+    color: var(--tonText);
+    font-size: 1.02em;
+}
+
+.ton-set-row + .ton-set-row { border-top: 1px solid var(--tonBorder); }
+
+.ton-set-row:hover { background: var(--tonHover); }
+
+.ton-set-row > i.fa-fw {
+    font-size: 1.15em;
+    color: var(--tonAccent);
+    opacity: .9;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.ton-set-row > span { flex: 1; min-width: 0; }
+
+.ton-set-chev { font-size: .8em; color: var(--tonMuted); }
+
+/* Profile + Settings on phones */
+@media (max-width: 700px) {
+    #ton-profile,
+    #ton-settings {
+        left: 0;
+        right: 0;
+        bottom: var(--tonMobileNav);
+    }
+
+    .ton-profile-hero { padding: 24px 18px 18px; gap: 16px; }
+
+    .ton-avatar-wrap { width: 80px; height: 80px; }
+
+    .ton-profile-title { font-size: 1.5em; margin-bottom: 10px; }
+
+    .ton-profile-stats { gap: 20px; }
+
+    .ton-profile-stats b { font-size: 1.2em; }
+
+    .ton-ptabs { padding: 14px 16px 4px; }
+
+    .ton-ptab { padding: 8px 14px; font-size: .9em; }
+
+    .ton-profile-grid { padding: 8px 12px 24px; }
+
+    .ton-settings-title { padding: 24px 18px 8px; font-size: 1.5em; }
+
+    .ton-settings-inner { padding: 6px 12px 30px; gap: 20px; }
+
+    .ton-set-row { padding: 14px 14px; font-size: .98em; }
 }

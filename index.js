@@ -1,4 +1,4 @@
-// Soraya Theme — sidebar navigation, Explore home, and card-style chat UI for SillyTavern.
+// Soraya Theme — RTL sidebar navigation + Explore home + Emochi-style chat UI for SillyTavern.
 import * as personas from '/scripts/personas.js';
 import { writeExtensionField, UNSET_VALUE } from '/scripts/extensions.js';
 
@@ -18,9 +18,14 @@ const DRAWERS = {
 };
 
 const state = {
-    view: 'explore', // 'explore' | 'chat'
+    view: 'explore', // 'explore' | 'chat' | 'recent' | 'profile' | 'settings'
+    prevView: 'recent', // where the chat header's back button returns to
     filter: 'all', // 'all' | 'recent' | 'fav' | tag id
     search: '',
+    exploreSort: 'recent', // 'recent' | 'name'
+    chatsTab: 'chats', // 'chats' | 'chars'
+    chatSearch: '',
+    profileTab: 'creations', // 'creations' | 'collect' | 'gallery'
     replying: false,
     replyLive: false,
     replyToken: 0,
@@ -73,7 +78,6 @@ const COPY = {
         replyingName: '{name} در حال جواب دادن',
         regen: 'بازتولید',
         continue: 'ادامه',
-        today: 'امروز',
         yesterday: 'دیروز',
         daysAgo: '{n} روز پیش',
         monthsAgo: '{n} ماه پیش',
@@ -86,6 +90,11 @@ const COPY = {
         userFallback: 'کاربر',
         noChats: 'هنوز گفتگویی نداری.',
         copyParagraph: 'کپی این بند',
+        memoryTitle: 'این پیام را با یک تگ به خاطره تبدیل کن',
+        memory: 'خاطره',
+        memoryPrompt: 'تگ این خاطره؟ مثلاً حمام',
+        memoryNoText: 'این پیام متنی برای ذخیره ندارد.',
+        memoryShort: 'متن پیام بلند بود و برای صرفه‌جویی توکن کوتاه ذخیره شد.',
         noRecent: 'گفتگوی اخیری وجود ندارد.',
         pickCharacter: 'اول از صفحه‌ی کاوش یک کاراکتر انتخاب کن.',
         copied: 'کپی شد',
@@ -102,6 +111,52 @@ const COPY = {
         pfAgePh: 'مثلاً ۱۷',
         pfInterests: 'علاقه‌ها',
         pfInterestsPh: 'چیزهایی که دوست دارد',
+        memoryNeedBoth: 'تگ و متن حافظه هر دو لازم است.',
+        memoryBookMissing: 'کتاب حافظهٔ نورا پیدا نشد.',
+        memoryUpdated: 'حافظهٔ «{name}» به‌روز شد.',
+        memoryCreateFail: 'حافظه ساخته نشد.',
+        memorySaved: 'تگ «{name}» ذخیره شد. با گفتن همین کلمه، نورا به یاد می‌آورد.',
+        memoryNoTags: 'هنوز تگی نیست.',
+        memoryTagsTitle: 'تگ‌های حافظه',
+        listSep: '، ',
+        tagArg: 'نام تگ',
+        rememberHelp: 'یک حافظه را با تگ ذخیره می‌کند. مثال: /یاد tag=کلینیک نورا ترخیص شده است',
+        memoriesHelp: 'تگ‌های حافظهٔ نورا را نشان می‌دهد.',
+        chatsTab: 'گفتگوها',
+        charsTab: 'کاراکترها',
+        searchChatsPh: 'جستجو در گفتگوها...',
+        back: 'بازگشت',
+        openCharPanel: 'پنل کاراکتر',
+        personaSheetTitle: 'انتخاب پرسونا',
+        personaManage: 'مدیریت پرسونا',
+        noPersonas: 'پرسونایی پیدا نشد.',
+        arpDefault: 'AI Response PRO',
+        quickReplyShow: 'نمایش پاسخ‌های سریع',
+        quickReplyHide: 'پنهان‌کردن پاسخ‌های سریع',
+        store: 'صندوقچه ثریا',
+        storeOff: 'صندوقچه ثریا غیرفعال است.',
+        sortToggle: 'تغییر مرتب‌سازی',
+        sortRecent: 'مرتب‌سازی: آخرین گفتگو',
+        sortName: 'مرتب‌سازی: نام',
+        justNow: 'الان',
+        minutesAgo: '{n} دقیقه پیش',
+        hoursAgo: '{n} ساعت پیش',
+        tabCreations: 'ایجادها',
+        tabCollect: 'مجموعه',
+        tabGallery: 'گالری',
+        statCreations: 'کاراکتر',
+        statFavorites: 'محبوب',
+        statInteractions: 'تعامل',
+        noCollect: 'هنوز کاراکتری را محبوب نکرده‌ای.',
+        noGallery: 'هنوز کاراکتری با تصویر نداری.',
+        settingsPageTitle: 'تنظیمات',
+        grpPersonalization: 'شخصی‌سازی',
+        grpChat: 'گفتگو و AI',
+        grpContent: 'محتوا',
+        grpAccount: 'حساب',
+        rowLanguage: 'زبان',
+        rowLogout: 'خروج از حساب',
+        rowAbout: 'دربارهٔ ثریا',
     },
     en: {
         brand: 'Soraya',
@@ -138,7 +193,6 @@ const COPY = {
         replyingName: '{name} is replying',
         regen: 'Regenerate',
         continue: 'Continue',
-        today: 'Today',
         yesterday: 'Yesterday',
         daysAgo: '{n} days ago',
         monthsAgo: '{n} months ago',
@@ -151,6 +205,11 @@ const COPY = {
         userFallback: 'You',
         noChats: 'No chats yet.',
         copyParagraph: 'Copy this paragraph',
+        memoryTitle: 'Save this message as a tagged memory',
+        memory: 'Memory',
+        memoryPrompt: 'Tag for this memory? For example: clinic',
+        memoryNoText: 'This message has no text to save.',
+        memoryShort: 'The message was long, so it was shortened to save tokens.',
         noRecent: 'No recent chats.',
         pickCharacter: 'Pick a character from Explore first.',
         copied: 'Copied',
@@ -167,6 +226,52 @@ const COPY = {
         pfAgePh: 'For example, 17',
         pfInterests: 'Interests',
         pfInterestsPh: 'Things they like',
+        memoryNeedBoth: 'Both a tag and memory text are required.',
+        memoryBookMissing: 'Nora’s memory book was not found.',
+        memoryUpdated: 'Memory “{name}” updated.',
+        memoryCreateFail: 'Could not create the memory.',
+        memorySaved: 'Tag “{name}” saved. Saying that word brings it back.',
+        memoryNoTags: 'No tags yet.',
+        memoryTagsTitle: 'Memory tags',
+        listSep: ', ',
+        tagArg: 'Tag name',
+        rememberHelp: 'Saves a memory under a tag. Example: /remember tag=clinic Nora was discharged',
+        memoriesHelp: 'Lists Nora’s memory tags.',
+        chatsTab: 'Chats',
+        charsTab: 'Characters',
+        searchChatsPh: 'Search chats...',
+        back: 'Back',
+        openCharPanel: 'Character panel',
+        personaSheetTitle: 'Choose a persona',
+        personaManage: 'Manage personas',
+        noPersonas: 'No personas found.',
+        arpDefault: 'AI Response PRO',
+        quickReplyShow: 'Show quick replies',
+        quickReplyHide: 'Hide quick replies',
+        store: 'Soraya Store',
+        storeOff: 'Soraya Store is turned off.',
+        sortToggle: 'Change sorting',
+        sortRecent: 'Sort: last chat',
+        sortName: 'Sort: name',
+        justNow: 'Now',
+        minutesAgo: '{n} min ago',
+        hoursAgo: '{n} h ago',
+        tabCreations: 'Creations',
+        tabCollect: 'Collect',
+        tabGallery: 'Gallery',
+        statCreations: 'Characters',
+        statFavorites: 'Favorites',
+        statInteractions: 'Interactions',
+        noCollect: 'You have not favorited any characters yet.',
+        noGallery: 'No characters with a picture yet.',
+        settingsPageTitle: 'Settings',
+        grpPersonalization: 'Personalization',
+        grpChat: 'Chat & AI',
+        grpContent: 'Content',
+        grpAccount: 'Account',
+        rowLanguage: 'Language',
+        rowLogout: 'Logout',
+        rowAbout: 'About Soraya',
     },
 };
 
@@ -204,23 +309,12 @@ function sidebarHtml() {
             ${item('personas', 'fa-face-smile', tr('personas'))}
             ${item('worlds', 'fa-book-atlas', tr('worlds'))}
         </nav>
+        <button class="ton-fab" data-action="create" aria-label="${tr('newCharacter')}" title="${tr('newCharacter')}"><i class="fa-solid fa-plus"></i></button>
         <div class="ton-chats-head">${tr('chats')}</div>
         <div class="ton-chats"></div>
         <div class="ton-side-bottom">
-            <div class="ton-settings" data-open="false">
-                <button class="ton-nav" data-nav="settings-toggle"><i class="fa-solid fa-gear fa-fw"></i><span>${tr('settings')}</span><i class="fa-solid fa-chevron-down ton-chev"></i></button>
-                <div class="ton-sub">
-                    ${item('personas', 'fa-face-smile', tr('personas'), 'data-mobile-only')}
-                    ${item('worlds', 'fa-book-atlas', tr('worlds'), 'data-mobile-only')}
-                    ${item('backgrounds', 'fa-image', tr('backgrounds'), 'data-mobile-only')}
-                    ${item('api', 'fa-plug', tr('api'))}
-                    ${item('ai', 'fa-sliders', tr('ai'))}
-                    ${item('formatting', 'fa-font', tr('formatting'))}
-                    ${item('ui', 'fa-user-gear', tr('ui'))}
-                    ${item('extensions', 'fa-cubes', tr('extensions'))}
-                </div>
-            </div>
-            <button class="ton-profile" data-nav="personas" title="${tr('profileTitle')}">
+            ${item('settings', 'fa-gear', tr('settings'))}
+            <button class="ton-profile" data-nav="profile" title="${tr('profileTitle')}">
                 <img class="ton-profile-img" alt="">
                 <div class="ton-profile-text"><b class="ton-profile-name"></b><small>${tr('myProfile')}</small></div>
             </button>
@@ -240,19 +334,69 @@ function exploreHtml() {
             <div class="ton-hero-pic"></div>
         </section>
         <section class="ton-toolbar">
-            <div class="ton-chips"></div>
+            <div class="ton-tabsrow">
+                <div class="ton-chips"></div>
+                <button class="ton-sort" data-action="sort" title="${tr('sortRecent')}"><i class="fa-solid fa-arrow-down-wide-short"></i></button>
+            </div>
             <label class="ton-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="${tr('searchPh')}"></label>
         </section>
         <section class="ton-grid"></section>
-        <section id="soraya-recent" dir="${DIR}">
+        <section id="soraya-recent" dir="${DIR}" lang="${LANG}">
             <h2 class="soraya-recent-title">${tr('recentChats')}</h2>
+            <header class="ton-mhead">
+                <div class="ton-mtabs">
+                    <button class="ton-mtab active" data-mtab="chats">${tr('chatsTab')}</button>
+                    <button class="ton-mtab" data-mtab="chars">${tr('charsTab')}</button>
+                </div>
+                <button class="ton-micon" data-action="chat-search" aria-label="${tr('searchChatsPh')}"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </header>
+            <label class="ton-msearch" hidden><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="${tr('searchChatsPh')}"></label>
             <div class="soraya-recent-list"></div>
         </section>
     </main>`;
 }
 
+function profileHtml() {
+    return `
+    <main id="ton-profile" dir="${DIR}" lang="${LANG}">
+        <button class="ton-pgear" data-action="settings" aria-label="${tr('settings')}" title="${tr('settings')}"><i class="fa-solid fa-gear"></i></button>
+        <header class="ton-profile-hero">
+            <div class="ton-avatar-wrap"><img class="ton-avatar" alt=""></div>
+            <div class="ton-profile-head">
+                <h1 class="ton-profile-title"></h1>
+                <div class="ton-profile-stats">
+                    <div><b data-pstat="creations">0</b><small>${tr('statCreations')}</small></div>
+                    <div><b data-pstat="favorites">0</b><small>${tr('statFavorites')}</small></div>
+                    <div><b data-pstat="interactions">0</b><small>${tr('statInteractions')}</small></div>
+                </div>
+            </div>
+        </header>
+        <nav class="ton-phub">
+            <button class="ton-phub-btn" data-action="hub-chat"><i class="fa-solid fa-comments"></i><span>${tr('currentChat')}</span></button>
+            <button class="ton-phub-btn" data-action="store"><i class="fa-solid fa-box-open"></i><span>${tr('store')}</span></button>
+            <button class="ton-phub-btn" data-action="drawer" data-key="personas"><i class="fa-solid fa-face-smile"></i><span>${tr('personas')}</span></button>
+            <button class="ton-phub-btn" data-action="drawer" data-key="worlds"><i class="fa-solid fa-book-atlas"></i><span>${tr('worlds')}</span></button>
+        </nav>
+        <nav class="ton-ptabs">
+            <button class="ton-ptab" data-ptab="creations">${tr('tabCreations')}</button>
+            <button class="ton-ptab" data-ptab="collect">${tr('tabCollect')}</button>
+            <button class="ton-ptab" data-ptab="gallery">${tr('tabGallery')}</button>
+        </nav>
+        <section class="ton-grid ton-profile-grid"></section>
+    </main>`;
+}
+
+function settingsHtml() {
+    return `
+    <main id="ton-settings" dir="${DIR}" lang="${LANG}">
+        <h1 class="ton-settings-title">${tr('settingsPageTitle')}</h1>
+        <div class="ton-settings-inner"></div>
+    </main>`;
+}
+
 function charPanelHtml() {
     return `
+    <div id="ton-cp-backdrop"></div>
     <div id="ton-chatbg"></div>
     <button id="ton-cp-toggle" title="${tr('togglePanel')}"><i class="fa-solid fa-table-columns"></i></button>
     <aside id="ton-charpanel" dir="${DIR}" lang="${LANG}">
@@ -284,10 +428,38 @@ function actionsHtml() {
             <span class="ton-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>
         <div class="ton-pills">
-            <button type="button" data-action="regen"><i class="fa-solid fa-rotate-right"></i> ${tr('regen')}</button>
-            <button type="button" data-action="continue"><i class="fa-solid fa-forward"></i> ${tr('continue')}</button>
+            <button type="button" data-action="regen"><i class="fa-solid fa-rotate-right"></i> <span class="ton-pill-label">${tr('regen')}</span></button>
+            <button type="button" data-action="continue"><i class="fa-solid fa-forward"></i> <span class="ton-pill-label">${tr('continue')}</span></button>
         </div>
         <div class="ton-mestools"></div>
+    </div>`;
+}
+
+// Phone-only chat header: back, character, persona, character panel.
+function chatHeadHtml() {
+    return `
+    <header id="ton-mchat-head" dir="${DIR}" lang="${LANG}">
+        <button type="button" class="ton-mback" data-action="back" aria-label="${tr('back')}"><i class="fa-solid fa-chevron-left"></i></button>
+        <img class="ton-mavatar" alt="">
+        <div class="ton-mtitles">
+            <b class="ton-mname"></b>
+            <small class="ton-msub"><i class="fa-solid fa-user"></i><span></span></small>
+        </div>
+        <button type="button" class="ton-micon" data-action="char-panel" aria-label="${tr('openCharPanel')}" title="${tr('openCharPanel')}"><i class="fa-regular fa-image"></i></button>
+    </header>`;
+}
+
+// Phone-only tools inside the message box: persona switcher + AI Response PRO.
+function inputToolsHtml() {
+    return `
+    <div id="ton-inputtools" dir="${DIR}" lang="${LANG}">
+        <button type="button" class="ton-itool" data-action="persona-sheet">
+            <img class="ton-itool-avatar" alt=""><span class="ton-itool-label" dir="auto"></span>
+        </button>
+        <button type="button" class="ton-itool" data-action="arp">
+            <i class="fa-solid fa-wand-magic-sparkles"></i><span class="ton-itool-label" dir="auto"></span>
+        </button>
+        <button type="button" class="ton-itool ton-qr-toggle" data-action="quick-reply" aria-controls="qr--bar qr--popout"><i class="fa-solid fa-bolt"></i></button>
     </div>`;
 }
 
@@ -314,13 +486,26 @@ function charTags(ch) {
     return ids.map(id => c.tags.find(t => t.id === id)).filter(Boolean);
 }
 
+const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+
+// Persian UI labels read better with Persian digits; data tables keep Latin ones.
+function num(value) {
+    const text = String(value ?? '');
+    return LANG === 'fa' ? text.replace(/\d/g, d => FA_DIGITS[Number(d)]) : text;
+}
+
 function relativeDate(ts) {
     if (!ts) return '';
-    const d = Math.floor((Date.now() - Number(ts)) / 86400000);
-    if (d <= 0) return tr('today');
+    const diff = Date.now() - Number(ts);
+    const minutes = Math.floor(diff / 60000);
+    if (minutes < 2) return tr('justNow');
+    if (minutes < 60) return tr('minutesAgo', { n: num(minutes) });
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return tr('hoursAgo', { n: num(hours) });
+    const d = Math.floor(diff / 86400000);
     if (d === 1) return tr('yesterday');
-    if (d < 30) return tr('daysAgo', { n: d });
-    return tr('monthsAgo', { n: Math.floor(d / 30) });
+    if (d < 30) return tr('daysAgo', { n: num(d) });
+    return tr('monthsAgo', { n: num(Math.floor(d / 30)) });
 }
 
 function renderChips() {
@@ -346,31 +531,51 @@ function filteredCharacters() {
     else if (state.filter === 'recent') list = list.filter(({ ch }) => ch.date_last_chat).sort((a, b) => b.ch.date_last_chat - a.ch.date_last_chat);
     else if (state.filter !== 'all') list = list.filter(({ ch }) => (c.tagMap?.[ch.avatar] || []).includes(state.filter));
     if (state.filter === 'all') list.sort((a, b) => (b.ch.date_last_chat || 0) - (a.ch.date_last_chat || 0));
+    if (state.exploreSort === 'name') {
+        const locale = LANG === 'fa' ? 'fa' : 'en';
+        list.sort((a, b) => String(a.ch.name || '').localeCompare(String(b.ch.name || ''), locale));
+    }
     return list;
+}
+
+// The meta line exists twice on purpose: `d` sits in the body for the desktop card,
+// `m` overlays the picture on phones, where the text sits under the image instead.
+function cardHtml(ch, i) {
+    const tags = charTags(ch).slice(0, 3).map(t => `<span class="ton-tag">${esc(t.name)}</span>`).join('');
+    const last = relativeDate(ch.date_last_chat);
+    const meta = (variant) => last
+        ? `<div class="ton-card-meta ton-card-meta-${variant}"><i class="fa-regular fa-comment"></i> ${last}</div>`
+        : '';
+    return `
+    <article class="ton-card" data-chid="${i}" tabindex="0">
+        <div class="ton-card-media">
+            <img loading="lazy" src="${charImageUrl(ch)}" alt="">
+            <div class="ton-card-shade"></div>
+            ${meta('m')}
+        </div>
+        <div class="ton-card-body">
+            ${meta('d')}
+            <h3>${esc(ch.name)}</h3>
+            <p>${esc(tagline(ch))}</p>
+            <div class="ton-card-tags">${tags}</div>
+        </div>
+    </article>`;
+}
+
+function createCardHtml() {
+    return `
+    <article class="ton-card ton-card-new" data-action="create" tabindex="0">
+        <div class="ton-new-inner"><i class="fa-solid fa-plus"></i><span>${tr('newCharacter')}</span></div>
+    </article>`;
 }
 
 function renderGrid() {
     const list = filteredCharacters();
-    const cards = list.map(({ ch, i }) => {
-        const tags = charTags(ch).slice(0, 3).map(t => `<span class="ton-tag">${esc(t.name)}</span>`).join('');
-        const last = relativeDate(ch.date_last_chat);
-        return `
-        <article class="ton-card" data-chid="${i}" tabindex="0">
-            <img loading="lazy" src="${charImageUrl(ch)}" alt="">
-            <div class="ton-card-shade"></div>
-            <div class="ton-card-body">
-                ${last ? `<div class="ton-card-meta"><i class="fa-regular fa-comment"></i> ${last}</div>` : ''}
-                <h3>${esc(ch.name)}</h3>
-                <p>${esc(tagline(ch))}</p>
-                <div class="ton-card-tags">${tags}</div>
-            </div>
-        </article>`;
-    }).join('');
-    const create = `
-        <article class="ton-card ton-card-new" data-action="create" tabindex="0">
-            <div class="ton-new-inner"><i class="fa-solid fa-plus"></i><span>${tr('newCharacter')}</span></div>
-        </article>`;
-    $('#ton-explore .ton-grid').html(cards + create + (list.length ? '' : `<div class="ton-empty">${tr('noCharacters')}</div>`));
+    const cards = list.map(({ ch, i }) => cardHtml(ch, i)).join('');
+    $('#ton-explore .ton-sort')
+        .toggleClass('on', state.exploreSort === 'name')
+        .attr('title', state.exploreSort === 'name' ? tr('sortName') : tr('sortRecent'));
+    $('#ton-explore .ton-grid').html(cards + createCardHtml() + (list.length ? '' : `<div class="ton-empty">${tr('noCharacters')}</div>`));
 }
 
 function renderHero() {
@@ -456,14 +661,84 @@ function decorateParagraphs() {
     });
 }
 
+const MEMORY_CHAR_CAP = 280;
+
+function messagePlainText(mes) {
+    const clone = mes.querySelector('.mes_text')?.cloneNode(true);
+    if (!clone) return '';
+    clone.querySelectorAll('.ton-ptools, .ton-membar, img').forEach(node => node.remove());
+    return clone.textContent.replace(/\s+/g, ' ').trim();
+}
+
+function decorateMemoryButtons() {
+    document.querySelectorAll('#chat .mes').forEach(mes => {
+        if (mes.getAttribute('is_system') === 'true' || mes.querySelector(':scope .ton-membar')) return;
+        const block = mes.querySelector('.mes_block') || mes;
+        const bar = document.createElement('div');
+        bar.className = 'ton-membar';
+        bar.contentEditable = 'false';
+        bar.innerHTML = `<button type="button" class="ton-membtn" title="${esc(tr('memoryTitle'))}"><i class="fa-solid fa-bookmark"></i> ${tr('memory')}</button>`;
+        bar.querySelector('button').addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const tag = window.prompt(tr('memoryPrompt'));
+            if (!tag || !tag.trim()) return;
+            let text = messagePlainText(mes);
+            if (!text) {
+                toastr.warning(tr('memoryNoText'));
+                return;
+            }
+            const shortened = [...text].length > MEMORY_CHAR_CAP;
+            if (shortened) text = [...text].slice(0, MEMORY_CHAR_CAP).join('').trim() + '…';
+            await saveTaggedMemory(tag, text);
+            if (shortened) toastr.info(tr('memoryShort'));
+        });
+        block.appendChild(bar);
+    });
+}
+
 let decorateTimer = null;
 function scheduleDecorate() {
     clearTimeout(decorateTimer);
-    decorateTimer = setTimeout(() => { decorateParagraphs(); updateActions(); }, 120);
+    decorateTimer = setTimeout(() => { decorateParagraphs(); decorateMemoryButtons(); updateActions(); }, 120);
+}
+
+function isOverlayPanel() {
+    return window.matchMedia('(max-width: 1300px)').matches;
 }
 
 function applyPanelPref() {
-    document.body.classList.toggle('ton-cp-hidden', localStorage.getItem('ton_cp_hidden') === '1');
+    const pref = localStorage.getItem('ton_cp_hidden');
+    // Docked: shown unless explicitly hidden. Overlay: hidden unless explicitly opened.
+    const hidden = pref === '1' || (isOverlayPanel() && pref !== '0');
+    document.body.classList.toggle('ton-cp-hidden', hidden);
+}
+
+// ===== Swipe guard: diagonal scrolling must not swipe the reply =====
+// SillyTavern's swiped-events library fires a swipe for any touch that ends even
+// slightly horizontal-dominant after 20px of travel, so a diagonal flick while
+// scrolling regenerates the last message. Those events are cancelable and bubble
+// from the touched element, so the gesture is re-checked from its own coordinates
+// and anything that is not a deliberate horizontal swipe is stopped before
+// SillyTavern's handler runs. Touch devices only; the keyboard and button swipes
+// are untouched.
+const SWIPE_MIN_X = 56;      // pixels of horizontal travel
+const SWIPE_MIN_RATIO = 2.5; // horizontal must beat vertical by this factor (~22° off level)
+
+function initSwipeGuard() {
+    const guard = (event) => {
+        const start = event.target instanceof Element ? event.target : null;
+        if (!start || !start.closest('#sheld')) return;
+        const d = event.detail || {};
+        if (![d.xStart, d.xEnd, d.yStart, d.yEnd].every((n) => Number.isFinite(n) && n >= 0)) return;
+        const x = Math.abs(d.xEnd - d.xStart);
+        const y = Math.abs(d.yEnd - d.yStart);
+        if (x >= SWIPE_MIN_X && x >= y * SWIPE_MIN_RATIO) return;
+        event.stopPropagation();
+        event.preventDefault();
+    };
+    document.addEventListener('swiped-left', guard, true);
+    document.addEventListener('swiped-right', guard, true);
 }
 
 function isGenerating() {
@@ -574,20 +849,90 @@ function renderExplore() {
     renderGrid();
 }
 
+function renderProfilePage() {
+    const c = ctx();
+    const all = c.characters || [];
+    const favs = all.filter(ch => isFav(ch));
+    const withPic = all.filter(ch => ch.avatar && ch.avatar !== 'none');
+    const chats = all.filter(ch => ch.date_last_chat).length;
+    $('#ton-profile .ton-avatar').attr('src', getUserAvatarUrl());
+    $('#ton-profile .ton-profile-title').text(c.name1 || tr('userFallback'));
+    $('#ton-profile [data-pstat="creations"]').text(all.length);
+    $('#ton-profile [data-pstat="favorites"]').text(favs.length);
+    $('#ton-profile [data-pstat="interactions"]').text(chats);
+    let list;
+    if (state.profileTab === 'collect') list = favs;
+    else if (state.profileTab === 'gallery') list = withPic;
+    else list = all;
+    $('#ton-profile .ton-ptab').removeClass('active');
+    $(`#ton-profile .ton-ptab[data-ptab="${state.profileTab}"]`).addClass('active');
+    const cards = list.map(ch => cardHtml(ch, all.indexOf(ch))).join('');
+    const create = state.profileTab === 'creations' ? createCardHtml() : '';
+    const emptyMsg = state.profileTab === 'collect' ? tr('noCollect') : state.profileTab === 'gallery' ? tr('noGallery') : tr('noCharacters');
+    // The store plugin adds its own sidebar button; without it the store is off.
+    $('#ton-profile .ton-phub-btn[data-action="store"]').toggle(Boolean(document.getElementById('soraya-store-sidebar-item')));
+    $('#ton-profile .ton-profile-grid').html(cards + create + (list.length ? '' : `<div class="ton-empty">${esc(emptyMsg)}</div>`));
+}
+
+const SETTINGS_GROUPS = () => [
+    { title: tr('grpPersonalization'), rows: [
+        { icon: 'fa-user-gear', label: tr('ui'), type: 'drawer', key: 'ui' },
+        { icon: 'fa-face-smile', label: tr('personas'), type: 'drawer', key: 'personas' },
+        { icon: 'fa-image', label: tr('backgrounds'), type: 'drawer', key: 'backgrounds' },
+        { icon: 'fa-language', label: tr('rowLanguage'), type: 'drawer', key: 'ui' },
+    ] },
+    { title: tr('grpChat'), rows: [
+        { icon: 'fa-plug', label: tr('api'), type: 'drawer', key: 'api' },
+        { icon: 'fa-sliders', label: tr('ai'), type: 'drawer', key: 'ai' },
+        { icon: 'fa-font', label: tr('formatting'), type: 'drawer', key: 'formatting' },
+    ] },
+    { title: tr('grpContent'), rows: [
+        { icon: 'fa-address-card', label: tr('characters'), type: 'drawer', key: 'characters' },
+        { icon: 'fa-book-atlas', label: tr('worlds'), type: 'drawer', key: 'worlds' },
+        { icon: 'fa-cubes', label: tr('extensions'), type: 'drawer', key: 'extensions' },
+    ] },
+    { title: tr('grpAccount'), rows: [
+        { icon: 'fa-user', label: tr('myProfile'), type: 'view', key: 'profile' },
+        { icon: 'fa-circle-info', label: tr('rowAbout'), type: 'drawer', key: 'ui' },
+        { icon: 'fa-right-from-bracket', label: tr('rowLogout'), type: 'logout', key: '' },
+    ] },
+];
+
+function renderSettingsPage() {
+    const html = SETTINGS_GROUPS().map(g => `
+        <section class="ton-set-group">
+            <h2 class="ton-set-group-title">${esc(g.title)}</h2>
+            <div class="ton-set-rows">
+                ${g.rows.map(r => `<button class="ton-set-row" data-act-type="${r.type}" data-act-key="${r.key}">
+                    <i class="fa-solid ${r.icon} fa-fw"></i><span>${esc(r.label)}</span><i class="fa-solid fa-chevron-right ton-set-chev"></i>
+                </button>`).join('')}
+            </div>
+        </section>`).join('');
+    $('#ton-settings .ton-settings-inner').html(html);
+}
+
 // A separate "recent chats" view inside the Explore column, distinct from the character grid.
+// On phones it is the Chats screen: two tabs (recent chats / all characters) and a search field.
 function renderRecentList() {
     const c = ctx();
-    const list = c.characters
-        .map((ch, i) => ({ ch, i }))
-        .filter(({ ch }) => ch.date_last_chat)
-        .sort((a, b) => b.ch.date_last_chat - a.ch.date_last_chat);
+    const isChars = state.chatsTab === 'chars';
+    const q = state.chatSearch.trim().toLowerCase();
+    let list = c.characters.map((ch, i) => ({ ch, i }));
+    if (!isChars) list = list.filter(({ ch }) => ch.date_last_chat);
+    list.sort((a, b) => (b.ch.date_last_chat || 0) - (a.ch.date_last_chat || 0));
+    if (q) list = list.filter(({ ch }) => `${ch.name} ${tagline(ch)}`.toLowerCase().includes(q));
+
+    $('#soraya-recent .ton-mtab').removeClass('active');
+    $(`#soraya-recent .ton-mtab[data-mtab="${state.chatsTab}"]`).addClass('active');
+
     const $list = $('#soraya-recent .soraya-recent-list').empty();
     if (!list.length) {
-        $list.html(`<div class="ton-empty">${tr('noRecent')}</div>`);
+        $list.html(`<div class="ton-empty">${tr(isChars ? 'noCharacters' : 'noRecent')}</div>`);
         return;
     }
+    const current = String(c.characterId ?? '');
     $list.html(list.map(({ ch, i }) => `
-        <button class="soraya-recent-item" data-chid="${i}">
+        <button class="soraya-recent-item${String(i) === current ? ' active' : ''}" data-chid="${i}">
             <img src="${charImageUrl(ch)}" alt="">
             <div class="soraya-recent-body">
                 <b>${esc(ch.name)}</b>
@@ -595,6 +940,101 @@ function renderRecentList() {
             </div>
             <span class="soraya-recent-date">${relativeDate(ch.date_last_chat)}</span>
         </button>`).join(''));
+}
+
+function renderChatHead() {
+    const $head = $('#ton-mchat-head');
+    if (!$head.length) return;
+    const c = ctx();
+    const ch = c.characters?.[c.characterId];
+    $head.find('.ton-mname').text(String(c.name2 || ch?.name || '').trim());
+    $head.find('.ton-mavatar').attr('src', ch ? charImageUrl(ch) : 'img/ai4.png');
+    $head.find('.ton-msub span').text(String(c.name1 || tr('userFallback')));
+}
+
+// The AI Response PRO extension owns the state; this only mirrors its button.
+function renderInputTools() {
+    const $tools = $('#ton-inputtools');
+    if (!$tools.length) return;
+    const c = ctx();
+    $tools.find('[data-action="persona-sheet"] .ton-itool-avatar').attr('src', getUserAvatarUrl());
+    $tools.find('[data-action="persona-sheet"] .ton-itool-label').text(String(c.name1 || tr('userFallback')));
+
+    const arp = document.getElementById('arp-open');
+    const $arp = $tools.find('[data-action="arp"]');
+    if (!arp) { $arp.hide(); return; }
+    const title = arp.getAttribute('title') || '';
+    const active = title.match(/^سبک پاسخ:\s*(.+)$/);
+    $arp.show()
+        .toggleClass('on', arp.classList.contains('arp-active'))
+        .find('.ton-itool-label').text(active ? active[1].trim() : tr('arpDefault'));
+}
+
+function setQuickReplyVisible(visible) {
+    document.body.classList.toggle('ton-qr-hidden', !visible);
+    const button = document.querySelector('#ton-inputtools [data-action="quick-reply"]');
+    if (!button) return;
+    const label = tr(visible ? 'quickReplyHide' : 'quickReplyShow');
+    button.setAttribute('aria-label', label);
+    button.setAttribute('title', label);
+    button.setAttribute('aria-pressed', String(visible));
+}
+
+// The extension inserts its button after this theme loads, so watch for it once.
+function watchArpButton() {
+    const form = document.getElementById('send_form');
+    if (!form) return;
+    let seen = false;
+    const check = () => {
+        const arp = document.getElementById('arp-open');
+        if (Boolean(arp) === seen) return;
+        seen = Boolean(arp);
+        if (arp) {
+            new MutationObserver(() => renderInputTools())
+                .observe(arp, { attributes: true, attributeFilter: ['class', 'title'] });
+        }
+        renderInputTools();
+    };
+    new MutationObserver(check).observe(form, { childList: true, subtree: true });
+    check();
+}
+
+function closePersonaSheet() {
+    document.getElementById('ton-psheet')?.remove();
+}
+
+async function openPersonaSheet() {
+    closePersonaSheet();
+    const c = ctx();
+    let avatars = [];
+    try { avatars = await personas.getUserAvatars(false); } catch { avatars = []; }
+    if (!Array.isArray(avatars)) avatars = [];
+    const names = c.powerUserSettings?.personas || {};
+    const active = personas.user_avatar;
+    const rows = avatars.map(avatar => `
+        <button type="button" class="ton-psheet-item${avatar === active ? ' active' : ''}" data-avatar="${esc(avatar)}">
+            <img src="User Avatars/${encodeURIComponent(avatar)}" alt="">
+            <span>${esc(names[avatar] || String(avatar).replace(/\.[^.]+$/, ''))}</span>
+            <i class="fa-solid fa-check"></i>
+        </button>`).join('');
+    const sheet = document.createElement('div');
+    sheet.id = 'ton-psheet';
+    sheet.innerHTML = `
+        <div class="ton-psheet-backdrop" data-action="persona-close"></div>
+        <div class="ton-psheet-panel" role="dialog" aria-modal="true" dir="${DIR}" lang="${LANG}">
+            <div class="ton-psheet-grab"></div>
+            <h3>${tr('personaSheetTitle')}</h3>
+            <div class="ton-psheet-list">${rows || `<div class="ton-empty">${tr('noPersonas')}</div>`}</div>
+            <button type="button" class="ton-psheet-manage" data-action="persona-manage"><i class="fa-solid fa-gear"></i> ${tr('personaManage')}</button>
+        </div>`;
+    document.body.append(sheet);
+}
+
+// The store is a separate extension; its sidebar button is the "enabled" signal.
+function openStore() {
+    const button = document.getElementById('soraya-store-sidebar-item');
+    if (!button) { toastr.info(tr('storeOff')); return; }
+    button.click();
 }
 
 function hasActiveChat() {
@@ -607,14 +1047,22 @@ function setView(view) {
         toastr.info(tr('pickCharacter'));
         view = 'explore';
     }
+    if (view === 'chat' && state.view !== 'chat') state.prevView = state.view;
     state.view = view;
-    const exploreRegion = view === 'explore' || view === 'recent';
+    const content = view !== 'chat';
     document.body.classList.toggle('ton-view-chat', view === 'chat');
-    document.body.classList.toggle('ton-view-explore', exploreRegion);
+    document.body.classList.toggle('ton-view-explore', view === 'explore');
     document.body.classList.toggle('ton-view-recent', view === 'recent');
+    document.body.classList.toggle('ton-view-profile', view === 'profile');
+    document.body.classList.toggle('ton-view-settings', view === 'settings');
+    document.body.classList.toggle('ton-content', content);
     if (view === 'explore') renderExplore();
     if (view === 'recent') renderRecentList();
+    if (view === 'profile') renderProfilePage();
+    if (view === 'settings') renderSettingsPage();
     renderChatSide();
+    renderChatHead();
+    renderInputTools();
     syncActive();
 }
 
@@ -641,14 +1089,10 @@ function syncActive() {
     for (const [key, sel] of Object.entries(DRAWERS)) {
         if ($(sel).find('> .drawer-content, .drawer-content').first().hasClass('openDrawer')) { activeDrawer = key; break; }
     }
-    if (activeDrawer) {
-        $(`#ton-side [data-nav="${activeDrawer}"]`).addClass('active');
-        if (['api', 'ai', 'formatting', 'ui', 'backgrounds', 'extensions'].includes(activeDrawer)) {
-            $('#ton-side .ton-settings').attr('data-open', 'true');
-        }
-    } else {
-        $(`#ton-side .ton-nav[data-nav="${state.view}"]`).addClass('active');
-    }
+    const $drawerNav = activeDrawer ? $(`#ton-side [data-nav="${activeDrawer}"]`) : $();
+    if ($drawerNav.length) { $drawerNav.addClass('active'); return; }
+    if (state.view === 'profile') { $('#ton-side .ton-profile').addClass('active'); }
+    else { $(`#ton-side .ton-nav[data-nav="${state.view}"]`).addClass('active'); }
 }
 
 function openCharacter(chid) {
@@ -667,14 +1111,8 @@ function createCharacter() {
 
 function bindEvents() {
     $(document).on('click', '#ton-side [data-nav]', function () {
-        const nav = $(this).data('nav');
-        if (nav === 'settings-toggle') {
-            const $s = $('#ton-side .ton-settings');
-            $s.attr('data-open', $s.attr('data-open') === 'true' ? 'false' : 'true');
-            return;
-        }
-        $('#ton-side .ton-settings').attr('data-open', 'false');
-        if (nav === 'explore' || nav === 'chat' || nav === 'recent') {
+        const nav = String($(this).data('nav'));
+        if (['explore', 'chat', 'recent', 'profile', 'settings'].includes(nav)) {
             closeAllDrawers();
             setView(nav);
             return;
@@ -688,7 +1126,77 @@ function bindEvents() {
         }
     });
 
-    $(document).on('click keydown', '#ton-explore .ton-card', function (e) {
+    // Phone bottom bar: the centre button creates a character.
+    $(document).on('click', '#ton-side .ton-fab', () => { closeAllDrawers(); createCharacter(); });
+
+    // Chats screen (phones): tabs and search.
+    $(document).on('click', '#soraya-recent .ton-mtab', function () {
+        state.chatsTab = String($(this).data('mtab')) === 'chars' ? 'chars' : 'chats';
+        renderRecentList();
+    });
+    $(document).on('click', '#soraya-recent [data-action="chat-search"]', () => {
+        const $box = $('#soraya-recent .ton-msearch');
+        const show = Boolean($box.prop('hidden'));
+        $box.prop('hidden', !show);
+        if (show) { $box.find('input').trigger('focus'); return; }
+        state.chatSearch = '';
+        $box.find('input').val('');
+        renderRecentList();
+    });
+    $(document).on('input', '#soraya-recent .ton-msearch input', function () {
+        state.chatSearch = this.value;
+        renderRecentList();
+    });
+
+    // Chat header (phones).
+    $(document).on('click', '#ton-mchat-head [data-action="back"]', () => {
+        closeAllDrawers();
+        setView(state.prevView || 'recent');
+    });
+    $(document).on('click', '#ton-mchat-head [data-action="char-panel"]', () => {
+        document.getElementById('ton-cp-toggle')?.click();
+    });
+
+    // Message box tools (phones).
+    $(document).on('click', '#ton-inputtools [data-action="persona-sheet"]', () => { openPersonaSheet(); });
+    $(document).on('click', '#ton-inputtools [data-action="arp"]', () => { document.getElementById('arp-open')?.click(); });
+    $(document).on('click', '#ton-inputtools [data-action="quick-reply"]', () => {
+        const visible = document.body.classList.contains('ton-qr-hidden');
+        setQuickReplyVisible(visible);
+        try { localStorage.setItem('ton_quick_reply_hidden', visible ? '0' : '1'); } catch { }
+    });
+    $(document).on('click', '#ton-psheet [data-action="persona-close"]', closePersonaSheet);
+    $(document).on('click', '#ton-psheet [data-action="persona-manage"]', () => {
+        closePersonaSheet();
+        closeAllDrawers();
+        toggleDrawer('personas');
+    });
+    $(document).on('click', '#ton-psheet .ton-psheet-item', async function () {
+        const avatar = String($(this).attr('data-avatar') || '');
+        closePersonaSheet();
+        if (!avatar || avatar === personas.user_avatar) return;
+        try { await personas.setUserAvatar(avatar); } catch (error) { console.warn('Soraya: persona switch failed', error); }
+        renderInputTools();
+        renderChatHead();
+    });
+
+    // Profile hub (phones): settings, current chat, store, personas, worlds.
+    $(document).on('click', '#ton-profile .ton-pgear', () => { closeAllDrawers(); setView('settings'); });
+    $(document).on('click', '#ton-profile .ton-phub-btn', function () {
+        const action = String($(this).data('action'));
+        closeAllDrawers();
+        if (action === 'store') { openStore(); return; }
+        if (action === 'drawer') { toggleDrawer(String($(this).data('key'))); return; }
+        setView('chat');
+    });
+
+    // Explore sort (phones): last chat <-> name.
+    $(document).on('click', '#ton-explore .ton-sort', () => {
+        state.exploreSort = state.exploreSort === 'name' ? 'recent' : 'name';
+        renderGrid();
+    });
+
+    $(document).on('click keydown', '#ton-explore .ton-card, #ton-profile .ton-card', function (e) {
         if (e.type === 'keydown' && e.key !== 'Enter') return;
         if ($(this).data('action') === 'create') return createCharacter();
         openCharacter($(this).data('chid'));
@@ -712,6 +1220,21 @@ function bindEvents() {
     $(document).on('click', '#ton-cp-toggle', () => {
         localStorage.setItem('ton_cp_hidden', document.body.classList.contains('ton-cp-hidden') ? '0' : '1');
         applyPanelPref();
+    });
+    $(document).on('click', '#ton-cp-backdrop', () => {
+        localStorage.setItem('ton_cp_hidden', '1');
+        applyPanelPref();
+    });
+    $(document).on('click', '#ton-profile .ton-ptab', function () {
+        state.profileTab = String($(this).data('ptab'));
+        renderProfilePage();
+    });
+    $(document).on('click', '#ton-settings .ton-set-row', function () {
+        const type = String($(this).data('act-type'));
+        const key = String($(this).data('act-key'));
+        if (type === 'view') { setView(key); }
+        else if (type === 'logout') { const $b = $('#logout_button'); if ($b.length) $b.trigger('click'); }
+        else if (type === 'drawer') { closeAllDrawers(); toggleDrawer(key); }
     });
     $(document).on('click', '#chat .ton-pcopy', async function (e) {
         e.stopPropagation();
@@ -750,10 +1273,12 @@ function bindEvents() {
         if (hasActiveChat() && state.pendingInit !== true) setView('chat');
         else if (state.view === 'explore') renderExplore();
         renderProfile();
+        renderChatHead();
+        renderInputTools();
         setTimeout(scheduleDecorate, 200);
     });
     for (const ev of [eventTypes.CHARACTER_EDITED, eventTypes.CHARACTER_DELETED, eventTypes.CHARACTER_RENAMED, eventTypes.CHARACTER_PAGE_LOADED]) {
-        if (ev) eventSource.on(ev, () => { if (state.view === 'explore') renderExplore(); });
+        if (ev) eventSource.on(ev, () => { if (state.view === 'explore') renderExplore(); else if (state.view === 'profile') renderProfilePage(); });
     }
     for (const ev of ['MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_DELETED', 'MESSAGE_SWIPED', 'GENERATION_STARTED', 'GENERATION_ENDED', 'GENERATION_STOPPED', 'CHARACTER_MESSAGE_RENDERED', 'USER_MESSAGE_RENDERED']) {
         if (!eventTypes[ev]) continue;
@@ -775,8 +1300,9 @@ function bindEvents() {
     for (const ev of ['GENERATION_ENDED', 'MESSAGE_RECEIVED']) {
         if (eventTypes[ev]) eventSource.on(eventTypes[ev], () => setTimeout(renderChatList, 300));
     }
-    if (eventTypes.PERSONA_CHANGED) eventSource.on(eventTypes.PERSONA_CHANGED, renderProfile);
-    eventSource.on(eventTypes.SETTINGS_UPDATED, renderProfile);
+    const refreshPersona = () => { renderProfile(); renderInputTools(); renderChatHead(); };
+    if (eventTypes.PERSONA_CHANGED) eventSource.on(eventTypes.PERSONA_CHANGED, refreshPersona);
+    eventSource.on(eventTypes.SETTINGS_UPDATED, refreshPersona);
 
     // Keep sidebar highlight in sync when drawers open/close by other means.
     const obs = new MutationObserver(() => syncActive());
@@ -1044,12 +1570,113 @@ function initCharacterAppearance() {
     refreshAppearanceFields();
 }
 
+const TAG_BOOK = 'Nora-tags';
+
+function memoryPrefix(text) {
+    const body = String(text || '').trim();
+    const head = 'نورا این را به یاد دارد و در جواب لازم نیست تعریفش کند:\n';
+    return body.startsWith('نورا این را به یاد دارد') ? body : head + body;
+}
+
+async function saveTaggedMemory(tag, text) {
+    const { loadWorldInfo, createWorldInfoEntry, saveWorldInfo } = await import('/scripts/world-info.js');
+    const name = tag.trim();
+    const body = String(text || '').trim();
+    if (!name || !body) {
+        toastr.warning(tr('memoryNeedBoth'));
+        return '';
+    }
+    const data = await loadWorldInfo(TAG_BOOK);
+    if (!data || !data.entries) {
+        toastr.error(tr('memoryBookMissing'));
+        return '';
+    }
+    const existing = Object.values(data.entries).find(entry => entry.comment === name || (entry.key || []).includes(name));
+    if (existing) {
+        existing.content = memoryPrefix(body);
+        existing.disable = false;
+        existing.constant = false;
+        existing.matchWholeWords = false;
+        if (!existing.key.includes(name)) existing.key.unshift(name);
+        await saveWorldInfo(TAG_BOOK, data, true);
+        toastr.success(tr('memoryUpdated', { name }));
+        return '';
+    }
+    const entry = createWorldInfoEntry(TAG_BOOK, data);
+    if (!entry) {
+        toastr.error(tr('memoryCreateFail'));
+        return '';
+    }
+    entry.key = [name];
+    entry.comment = name;
+    entry.content = memoryPrefix(body);
+    entry.constant = false;
+    entry.selective = false;
+    entry.matchWholeWords = false;
+    entry.caseSensitive = false;
+    entry.position = 4;
+    entry.depth = 2;
+    entry.role = 0;
+    entry.sticky = 2;
+    entry.preventRecursion = true;
+    entry.excludeRecursion = true;
+    entry.addMemo = true;
+    entry.probability = 100;
+    entry.useProbability = true;
+    await saveWorldInfo(TAG_BOOK, data, true);
+    toastr.success(tr('memorySaved', { name }));
+    return '';
+}
+
+function registerMemoryCommands() {
+    const { SlashCommandParser, SlashCommand, SlashCommandNamedArgument, ARGUMENT_TYPE } = ctx();
+    if (SlashCommandParser.commands?.['یاد']) return;
+    SlashCommandParser.addCommandObject(SlashCommand.fromProps({
+        name: 'یاد',
+        aliases: ['remember', 'yad'],
+        callback: (args, content) => saveTaggedMemory(String(args.tag || ''), content),
+        namedArgumentList: [
+            SlashCommandNamedArgument.fromProps({
+                name: 'tag',
+                description: tr('tagArg'),
+                typeList: [ARGUMENT_TYPE.STRING],
+                isRequired: true,
+            }),
+        ],
+        helpString: tr('rememberHelp'),
+    }));
+    SlashCommandParser.addCommandObject(SlashCommand.fromProps({
+        name: 'یادها',
+        aliases: ['memories', 'yadha'],
+        callback: async () => {
+            const { loadWorldInfo } = await import('/scripts/world-info.js');
+            const data = await loadWorldInfo(TAG_BOOK);
+            const tags = Object.values(data?.entries || {})
+                .filter(entry => !entry.disable)
+                .map(entry => entry.comment || (entry.key || [])[0])
+                .filter(Boolean);
+            const text = tags.length ? tags.join(tr('listSep')) : tr('memoryNoTags');
+            toastr.info(text, tr('memoryTagsTitle'));
+            return '';
+        },
+        helpString: tr('memoriesHelp'),
+    }));
+}
+
 jQuery(() => {
     document.body.classList.add('ton-layout');
     detectDir();
-    $('body').append(sidebarHtml()).append(exploreHtml()).append(charPanelHtml());
+    $('body').append(sidebarHtml()).append(exploreHtml()).append(profileHtml()).append(settingsHtml()).append(charPanelHtml()).append(chatHeadHtml());
     $('#form_sheld').before(actionsHtml());
+    $('#send_form #nonQRFormItems').after(inputToolsHtml());
+    try { setQuickReplyVisible(localStorage.getItem('ton_quick_reply_hidden') !== '1'); } catch { setQuickReplyVisible(true); }
     applyPanelPref();
+    initSwipeGuard();
+    watchArpButton();
+    const cpMq = window.matchMedia('(max-width: 1300px)');
+    const onCpMq = () => applyPanelPref();
+    if (cpMq.addEventListener) cpMq.addEventListener('change', onCpMq);
+    else cpMq.addListener(onCpMq);
     initCharacterAppearance();
     initPersonaFields();
     new MutationObserver(scheduleDecorate).observe(document.getElementById('chat'), { childList: true, subtree: true });
@@ -1076,6 +1703,7 @@ jQuery(() => {
         state.pendingInit = false;
         setView('explore');
         renderProfile();
+        registerMemoryCommands();
         initPersonaFields();
     });
 });
