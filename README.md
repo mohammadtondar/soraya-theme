@@ -2,7 +2,7 @@
 
 ![Soraya logo](logo.png)
 
-Soraya is a chat theme for [SillyTavern](https://github.com/SillyTavern/SillyTavern) **1.19**. It replaces the default layout with a sidebar, an Explore page for your characters, and card-style messages. It does not modify SillyTavern's core files.
+Soraya is a chat theme for [SillyTavern](https://github.com/SillyTavern/SillyTavern) **1.19**. It replaces the default layout with a sidebar, an Explore page for your characters, and card-style messages. Soraya Store is included in the same installation. It does not modify SillyTavern's core files.
 
 The interface follows the language selected in SillyTavern. Persian uses a right-to-left layout and Persian labels. Every other language, including English, uses a left-to-right layout and English labels.
 
@@ -15,7 +15,7 @@ The interface follows the language selected in SillyTavern. Persian uses a right
 - **Chat header (mobile)** — the character's name and picture, the current persona, a back button and a character panel button.
 - **Message box** — a quick persona picker, a shortcut to the AI Response PRO extension, and a toggle that shows or hides quick replies.
 - **Messages (mobile)** — new message styling, a blurred background, and updated regenerate, continue and message tool buttons.
-- **Profile (mobile)** — shortcuts to settings, the current chat, personas, World Info and the Soraya Store; the store shortcut shows only while its extension is enabled.
+- **Profile (mobile)** — shortcuts to settings, the current chat, personas, World Info and the Soraya Store; the store shortcut shows only while the store is enabled.
 - **Sidebar** — a create-character button; last-chat times now show minutes and hours, in Persian numerals when the interface is Persian.
 
 ## Screenshots
@@ -65,6 +65,8 @@ data/<user>/extensions/soraya-theme
 ```
 
 Restart the server and reload the page. To restore the original interface, disable the extension in the Extensions panel or delete its folder.
+
+Soraya Store is built in; no separate installation is needed. If the older standalone `soraya-store` extension is enabled, Soraya uses it to avoid running two copies. Disable that extension and reload to use the bundled store instead; your store settings are retained. If you used a private `cloud.local.json`, move it to `soraya-theme/store/cloud.local.json` when switching. Never publish that file or put secrets in it: files in an extension can be served to browsers.
 
 ## Compatibility
 

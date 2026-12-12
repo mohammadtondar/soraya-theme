@@ -1,7 +1,8 @@
 // Soraya Theme — RTL sidebar navigation + Explore home + Emochi-style chat UI for SillyTavern.
 import * as personas from '/scripts/personas.js';
-import { writeExtensionField, UNSET_VALUE, extension_settings } from '/scripts/extensions.js';
+import { writeExtensionField, UNSET_VALUE, extension_settings, findExtension } from '/scripts/extensions.js';
 import { saveSettingsDebounced } from '/script.js';
+import { init as initStore } from './store/index.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -2105,6 +2106,9 @@ jQuery(() => {
     }
 
     bindEvents();
+    if (!findExtension('soraya-store')?.enabled) {
+        initStore().catch(error => console.error('[soraya_store] init failed', error));
+    }
     state.pendingInit = true;
     setView('explore');
     renderProfile();
