@@ -1,6 +1,7 @@
 // Soraya Theme — RTL sidebar navigation + Explore home + Emochi-style chat UI for SillyTavern.
 import * as personas from '/scripts/personas.js';
-import { writeExtensionField, UNSET_VALUE } from '/scripts/extensions.js';
+import { writeExtensionField, UNSET_VALUE, extension_settings } from '/scripts/extensions.js';
+import { saveSettingsDebounced } from '/script.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -135,6 +136,23 @@ const COPY = {
         quickReplyHide: 'پنهان‌کردن پاسخ‌های سریع',
         store: 'صندوقچه ثریا',
         storeOff: 'صندوقچه ثریا غیرفعال است.',
+        suggestedTitle: 'پیشنهادی ثریا',
+        suggestedSub: 'کاراکترهای برگزیدهٔ صندوقچه',
+        recentCharactersTitle: 'کاراکترهای اخیر',
+        worldsTitle: 'دنیاها و لوربوک‌ها',
+        storeBadge: 'استور',
+        addedBadge: 'افزوده شده',
+        worldBadge: 'لوربوک',
+        worldEntries: '{n} مدخل',
+        worldCoverSet: 'انتخاب عکس دنیا',
+        worldCoverRemove: 'حذف عکس دنیا',
+        worldCoverSaved: 'عکس دنیا ذخیره شد.',
+        worldCoverFail: 'عکس دنیا ذخیره نشد.',
+        storeLoading: 'در حال دریافت پیشنهادها…',
+        storeEmpty: 'پیشنهادی برای نمایش نیست.',
+        worldEmpty: 'هنوز دنیایی نداری.',
+        storeRefresh: 'بازخوانی پیشنهادها',
+        storeManage: 'مدیریت صندوقچه',
         sortToggle: 'تغییر مرتب‌سازی',
         sortRecent: 'مرتب‌سازی: آخرین گفتگو',
         sortName: 'مرتب‌سازی: نام',
@@ -250,6 +268,23 @@ const COPY = {
         quickReplyHide: 'Hide quick replies',
         store: 'Soraya Store',
         storeOff: 'Soraya Store is turned off.',
+        suggestedTitle: "Soraya's picks",
+        suggestedSub: 'Curated by the store',
+        recentCharactersTitle: 'Recent characters',
+        worldsTitle: 'Worlds & lorebooks',
+        storeBadge: 'Store',
+        addedBadge: 'Added',
+        worldBadge: 'Lorebook',
+        worldEntries: '{n} entries',
+        worldCoverSet: 'Choose world image',
+        worldCoverRemove: 'Remove world image',
+        worldCoverSaved: 'World image saved.',
+        worldCoverFail: 'Could not save the world image.',
+        storeLoading: 'Loading suggestions…',
+        storeEmpty: 'No suggestions to show.',
+        worldEmpty: 'No worlds yet.',
+        storeRefresh: 'Refresh suggestions',
+        storeManage: 'Manage store',
         sortToggle: 'Change sorting',
         sortRecent: 'Sort: last chat',
         sortName: 'Sort: name',
@@ -340,7 +375,32 @@ function exploreHtml() {
             </div>
             <label class="ton-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="${tr('searchPh')}"></label>
         </section>
-        <section class="ton-grid"></section>
+        <section class="ton-shelf" data-shelf="suggested">
+            <header class="ton-shelf-head">
+                <div class="ton-shelf-title"><h2>${tr('suggestedTitle')}</h2><span class="ton-shelf-sub">${tr('suggestedSub')}</span></div>
+                <div class="ton-shelf-tools">
+                    <button type="button" class="ton-shelf-btn" data-action="store-refresh" title="${tr('storeRefresh')}" aria-label="${tr('storeRefresh')}"><i class="fa-solid fa-rotate"></i></button>
+                    <button type="button" class="ton-shelf-btn" data-action="store-manage" title="${tr('storeManage')}" aria-label="${tr('storeManage')}"><i class="fa-solid fa-gear"></i></button>
+                </div>
+            </header>
+            <div class="ton-grid ton-shelf-grid" data-grid="suggested"></div>
+            <div class="ton-shelf-state" hidden>${tr('storeLoading')}</div>
+        </section>
+        <section class="ton-shelf" data-shelf="recent">
+            <header class="ton-shelf-head">
+                <div class="ton-shelf-title"><h2>${tr('recentCharactersTitle')}</h2></div>
+            </header>
+            <div class="ton-grid ton-shelf-grid" data-grid="recent"></div>
+        </section>
+        <section class="ton-shelf" data-shelf="worlds">
+            <header class="ton-shelf-head">
+                <div class="ton-shelf-title"><h2>${tr('worldsTitle')}</h2></div>
+                <div class="ton-shelf-tools">
+                    <button type="button" class="ton-shelf-btn" data-action="worlds-manage" title="${tr('worlds')}" aria-label="${tr('worlds')}"><i class="fa-solid fa-book-atlas"></i></button>
+                </div>
+            </header>
+            <div class="ton-grid ton-shelf-grid ton-world-grid" data-grid="worlds"></div>
+        </section>
         <section id="soraya-recent" dir="${DIR}" lang="${LANG}">
             <h2 class="soraya-recent-title">${tr('recentChats')}</h2>
             <header class="ton-mhead">
@@ -569,13 +629,321 @@ function createCardHtml() {
     </article>`;
 }
 
-function renderGrid() {
+function renderRecentCharacters() {
+    const grid = document.querySelector('#ton-explore [data-grid="recent"]');
+    if (!grid) return;
     const list = filteredCharacters();
     const cards = list.map(({ ch, i }) => cardHtml(ch, i)).join('');
     $('#ton-explore .ton-sort')
         .toggleClass('on', state.exploreSort === 'name')
         .attr('title', state.exploreSort === 'name' ? tr('sortName') : tr('sortRecent'));
-    $('#ton-explore .ton-grid').html(cards + createCardHtml() + (list.length ? '' : `<div class="ton-empty">${tr('noCharacters')}</div>`));
+    grid.innerHTML = cards + createCardHtml() + (list.length ? '' : `<div class="ton-empty">${tr('noCharacters')}</div>`);
+}
+
+// ===== Soraya Store shelves (merged into Explore) =====
+function storeApi() {
+    const store = window.sorayaStore;
+    return store && typeof store === 'object' ? store : null;
+}
+
+function storeReady() {
+    const store = storeApi();
+    if (!store) return false;
+    return typeof store.isEnabled !== 'function' || store.isEnabled();
+}
+
+let storeUnsub = null;
+
+/** Subscribes once to catalog updates so the shelves follow the store. */
+function bindStore() {
+    const store = storeApi();
+    if (!store || storeUnsub || typeof store.onCatalogChange !== 'function') return;
+    storeUnsub = store.onCatalogChange(() => {
+        if (state.view === 'explore') {
+            renderSuggested();
+            renderWorlds();
+        }
+    });
+}
+
+function storeAbsolute(path) {
+    const store = storeApi();
+    try {
+        return store?.resolve ? store.resolve(path) : new URL(path, document.baseURI).href;
+    } catch {
+        return path;
+    }
+}
+
+function storeMatches(item, query) {
+    if (!query) return true;
+    const haystack = `${item.name || ''} ${item.tagline || ''} ${item.description || ''} ${(item.tags || []).join(' ')}`.toLowerCase();
+    return haystack.includes(query);
+}
+
+function storeCharacterCard(item, added) {
+    const tags = (item.tags || []).slice(0, 3).map(t => `<span class="ton-tag">${esc(t)}</span>`).join('');
+    return `
+    <article class="ton-card ton-store-card${added ? ' is-added' : ''}" data-store-id="${esc(item.id)}" data-store-kind="character" tabindex="0">
+        <div class="ton-card-media">
+            <img loading="lazy" src="${esc(storeAbsolute(item.thumbnail))}" alt="">
+            <div class="ton-card-shade"></div>
+            <span class="ton-store-badge">${added ? tr('addedBadge') : tr('storeBadge')}</span>
+        </div>
+        <div class="ton-card-body">
+            <h3>${esc(item.name)}</h3>
+            <p>${esc(item.tagline || item.description || '')}</p>
+            <div class="ton-card-tags">${tags}</div>
+        </div>
+    </article>`;
+}
+
+function renderSuggested() {
+    const shelf = document.querySelector('#ton-explore [data-shelf="suggested"]');
+    if (!shelf) return;
+    const store = storeApi();
+    if (!storeReady()) { shelf.hidden = true; return; }
+    shelf.hidden = false;
+
+    const grid = shelf.querySelector('[data-grid="suggested"]');
+    const stateBox = shelf.querySelector('.ton-shelf-state');
+    const catalog = store.catalog;
+    if (!catalog) {
+        grid.innerHTML = '';
+        if (stateBox) {
+            stateBox.hidden = false;
+            stateBox.textContent = store.error ? tr('storeEmpty') : tr('storeLoading');
+        }
+        if (!store.error && typeof store.ensureCatalog === 'function') store.ensureCatalog().catch(() => {});
+        return;
+    }
+    if (stateBox) stateBox.hidden = true;
+
+    const query = state.search.trim().toLowerCase();
+    const localNames = new Set();
+    for (const ch of ctx().characters || []) {
+        localNames.add(String(ch.name || '').trim().toLowerCase());
+        if (ch.avatar) localNames.add(String(ch.avatar).replace(/\.[^.]+$/, '').toLowerCase());
+    }
+    const list = (catalog.characters || []).filter(item => storeMatches(item, query));
+    grid.innerHTML = list.map(item => {
+        const added = localNames.has(String(item.name || '').trim().toLowerCase()) || localNames.has(String(item.id || '').trim().toLowerCase());
+        return storeCharacterCard(item, added);
+    }).join('')
+        || `<div class="ton-empty">${esc(tr('storeEmpty'))}</div>`;
+}
+
+// ===== Worlds & lorebooks =====
+const worldInfoCache = new Map();
+
+function worldCovers() {
+    if (!extension_settings.soraya_theme || typeof extension_settings.soraya_theme !== 'object') {
+        extension_settings.soraya_theme = {};
+    }
+    const settings = extension_settings.soraya_theme;
+    if (!settings.worldCovers || typeof settings.worldCovers !== 'object') settings.worldCovers = {};
+    return settings.worldCovers;
+}
+
+function worldCoverUrl(name) {
+    const url = worldCovers()[name];
+    return url ? String(url) : '';
+}
+
+function setWorldCover(name, url) {
+    const covers = worldCovers();
+    const previous = covers[name];
+    if (url) covers[name] = url;
+    else delete covers[name];
+    saveSettingsDebounced();
+    if (previous && previous !== url) deleteWorldCoverFile(previous).catch(() => {});
+}
+
+async function deleteWorldCoverFile(url) {
+    const path = String(url || '').replace(/^\/+/, '');
+    if (!path.startsWith('user/files/ton-world-cover-')) return;
+    await fetch('/api/files/delete', {
+        method: 'POST',
+        headers: ctx().getRequestHeaders(),
+        body: JSON.stringify({ path }),
+    });
+}
+
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+    });
+}
+
+function hashName(text) {
+    let hash = 0;
+    for (const char of String(text)) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
+    return hash.toString(16);
+}
+
+async function uploadWorldCover(name, file) {
+    const ext = (String(file.name || '').split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+    const fileName = `ton-world-cover-${hashName(name)}.${ext}`;
+    const data = await fileToBase64(file);
+    const response = await fetch('/api/files/upload', {
+        method: 'POST',
+        headers: ctx().getRequestHeaders(),
+        body: JSON.stringify({ name: fileName, data }),
+    });
+    if (!response.ok) throw new Error(await response.text());
+    const result = await response.json();
+    const path = String(result.path || '');
+    return path.startsWith('/') ? path : `/${path}`;
+}
+
+async function worldInfoMeta(name) {
+    if (worldInfoCache.has(name)) return worldInfoCache.get(name);
+    const meta = { entries: 0, description: '' };
+    try {
+        const data = await ctx().loadWorldInfo(name);
+        const entries = data?.entries ? Object.values(data.entries) : [];
+        meta.entries = entries.length;
+        const first = entries.find(entry => entry?.comment) || entries[0];
+        meta.description = String(first?.comment || '').slice(0, 95);
+    } catch { /* world may be unreadable; still show its name */ }
+    worldInfoCache.set(name, meta);
+    return meta;
+}
+
+function localWorldCard(name, meta) {
+    const cover = worldCoverUrl(name);
+    return `
+    <article class="ton-card ton-world-card${cover ? '' : ' no-cover'}" data-world="${esc(name)}" tabindex="0">
+        <div class="ton-card-media">
+            ${cover ? `<img loading="lazy" src="${esc(cover)}" alt="">` : `<span class="ton-world-icon"><i class="fa-solid fa-book-atlas"></i></span>`}
+            <div class="ton-card-shade"></div>
+            <span class="ton-world-badge"><i class="fa-solid fa-book-atlas"></i> ${esc(tr('worldBadge'))}</span>
+            <button type="button" class="ton-world-cover-btn" data-action="world-cover" data-world="${esc(name)}" title="${esc(tr('worldCoverSet'))}" aria-label="${esc(tr('worldCoverSet'))}"><i class="fa-solid fa-camera"></i></button>
+            ${cover ? `<button type="button" class="ton-world-cover-remove" data-action="world-cover-remove" data-world="${esc(name)}" title="${esc(tr('worldCoverRemove'))}" aria-label="${esc(tr('worldCoverRemove'))}"><i class="fa-solid fa-xmark"></i></button>` : ''}
+        </div>
+        <div class="ton-card-body">
+            <h3>${esc(name)}</h3>
+            <p>${meta.entries ? esc(tr('worldEntries', { n: num(meta.entries) })) : esc(meta.description)}</p>
+        </div>
+    </article>`;
+}
+
+function storeWorldCard(item) {
+    const tags = (item.tags || []).slice(0, 3).map(t => `<span class="ton-tag">${esc(t)}</span>`).join('');
+    return `
+    <article class="ton-card ton-world-card ton-store-card" data-store-id="${esc(item.id)}" data-store-kind="world" tabindex="0">
+        <div class="ton-card-media">
+            <img loading="lazy" src="${esc(storeAbsolute(item.thumbnail))}" alt="">
+            <div class="ton-card-shade"></div>
+            <span class="ton-world-badge ton-store-badge"><i class="fa-solid fa-cloud"></i> ${esc(tr('storeBadge'))}</span>
+        </div>
+        <div class="ton-card-body">
+            <h3>${esc(item.name)}</h3>
+            <p>${esc(item.tagline || item.description || '')}</p>
+            <div class="ton-card-tags">${tags}</div>
+        </div>
+    </article>`;
+}
+
+let worldsRenderToken = 0;
+
+async function renderWorlds() {
+    const token = ++worldsRenderToken;
+    const grid = document.querySelector('#ton-explore [data-grid="worlds"]');
+    if (!grid) return;
+
+    const query = state.search.trim().toLowerCase();
+    const names = Array.isArray(ctx().getWorldInfoNames?.()) ? ctx().getWorldInfoNames() : [];
+    const local = await Promise.all(names.map(async name => ({ name, meta: await worldInfoMeta(name) })));
+    if (token !== worldsRenderToken) return;
+    const localNames = new Set(names.map(name => String(name).trim().toLowerCase()));
+
+    let storeWorlds = [];
+    const store = storeApi();
+    if (storeReady()) {
+        const catalog = store.catalog;
+        if (catalog?.worlds) {
+            storeWorlds = catalog.worlds.filter(item => {
+                const keys = [item.name, item.id].map(value => String(value || '').trim().toLowerCase()).filter(Boolean);
+                return !keys.some(key => localNames.has(key)) && storeMatches(item, query);
+            });
+        } else if (!store.error && typeof store.ensureCatalog === 'function') {
+            store.ensureCatalog().catch(() => {});
+        }
+    }
+
+    const cards = [];
+    for (const { name, meta } of local) {
+        if (!query || String(name).toLowerCase().includes(query)) cards.push(localWorldCard(name, meta));
+    }
+    for (const item of storeWorlds) cards.push(storeWorldCard(item));
+
+    grid.innerHTML = cards.join('') || `<div class="ton-empty">${esc(tr('worldEmpty'))}</div>`;
+}
+
+function openWorld(name) {
+    if (!name) return;
+    closeAllDrawers();
+    toggleDrawer('worlds');
+    setTimeout(() => {
+        const $option = $('#world_editor_select option').filter(function () { return $(this).text() === name; }).first();
+        if ($option.length) $('#world_editor_select').val($option.val()).trigger('change');
+    }, 300);
+}
+
+function pickWorldCover(name) {
+    if (!name) return;
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.addEventListener('change', async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        try {
+            const url = await uploadWorldCover(name, file);
+            setWorldCover(name, url);
+            renderWorlds();
+            toastr.success(tr('worldCoverSaved'));
+        } catch (error) {
+            console.warn('Soraya: world cover upload failed', error);
+            toastr.error(tr('worldCoverFail'));
+        }
+    }, { once: true });
+    input.click();
+}
+
+async function importStoreCard(card) {
+    const store = storeApi();
+    if (!store || typeof store.importItem !== 'function') return;
+    const kind = card.getAttribute('data-store-kind') === 'world' ? 'world' : 'character';
+    const id = card.getAttribute('data-store-id');
+    const list = (store.catalog?.[kind === 'world' ? 'worlds' : 'characters'] || []);
+    const item = list.find(entry => String(entry.id) === String(id));
+    if (!item) return;
+
+    if (kind === 'character' && card.classList.contains('is-added')) {
+        const target = String(item.name || '').trim().toLowerCase();
+        const targetId = String(item.id || '').trim().toLowerCase();
+        const index = (ctx().characters || []).findIndex(ch => {
+            const name = String(ch.name || '').trim().toLowerCase();
+            const avatar = ch.avatar ? String(ch.avatar).replace(/\.[^.]+$/, '').toLowerCase() : '';
+            return name === target || (targetId && avatar === targetId);
+        });
+        if (index >= 0) { openCharacter(index); return; }
+    }
+
+    card.classList.add('is-busy');
+    try {
+        await store.importItem(item);
+    } catch (error) {
+        console.warn('Soraya: store import failed', error);
+    } finally {
+        card.classList.remove('is-busy');
+        renderExplore();
+    }
 }
 
 function renderHero() {
@@ -846,7 +1214,10 @@ function renderChatSide() {
 function renderExplore() {
     renderHero();
     renderChips();
-    renderGrid();
+    bindStore();
+    renderSuggested();
+    renderRecentCharacters();
+    renderWorlds();
 }
 
 function renderProfilePage() {
@@ -869,8 +1240,7 @@ function renderProfilePage() {
     const cards = list.map(ch => cardHtml(ch, all.indexOf(ch))).join('');
     const create = state.profileTab === 'creations' ? createCardHtml() : '';
     const emptyMsg = state.profileTab === 'collect' ? tr('noCollect') : state.profileTab === 'gallery' ? tr('noGallery') : tr('noCharacters');
-    // The store plugin adds its own sidebar button; without it the store is off.
-    $('#ton-profile .ton-phub-btn[data-action="store"]').toggle(Boolean(document.getElementById('soraya-store-sidebar-item')));
+    $('#ton-profile .ton-phub-btn[data-action="store"]').toggle(storeReady());
     $('#ton-profile .ton-profile-grid').html(cards + create + (list.length ? '' : `<div class="ton-empty">${esc(emptyMsg)}</div>`));
 }
 
@@ -1030,11 +1400,10 @@ async function openPersonaSheet() {
     document.body.append(sheet);
 }
 
-// The store is a separate extension; its sidebar button is the "enabled" signal.
 function openStore() {
-    const button = document.getElementById('soraya-store-sidebar-item');
-    if (!button) { toastr.info(tr('storeOff')); return; }
-    button.click();
+    const store = storeApi();
+    if (!store || (typeof store.isEnabled === 'function' && !store.isEnabled())) { toastr.info(tr('storeOff')); return; }
+    store.open();
 }
 
 function hasActiveChat() {
@@ -1193,13 +1562,38 @@ function bindEvents() {
     // Explore sort (phones): last chat <-> name.
     $(document).on('click', '#ton-explore .ton-sort', () => {
         state.exploreSort = state.exploreSort === 'name' ? 'recent' : 'name';
-        renderGrid();
+        renderRecentCharacters();
     });
 
     $(document).on('click keydown', '#ton-explore .ton-card, #ton-profile .ton-card', function (e) {
-        if (e.type === 'keydown' && e.key !== 'Enter') return;
+        if (e.type === 'keydown' && (e.key !== 'Enter' || e.target !== this)) return;
         if ($(this).data('action') === 'create') return createCharacter();
-        openCharacter($(this).data('chid'));
+        if (this.hasAttribute('data-store-id')) return importStoreCard(this);
+        if (this.hasAttribute('data-world')) return openWorld(this.getAttribute('data-world'));
+        if (this.hasAttribute('data-chid')) openCharacter(this.getAttribute('data-chid'));
+    });
+    $(document).on('click', '#ton-explore [data-action="store-refresh"]', async (event) => {
+        event.stopPropagation();
+        const store = storeApi();
+        if (!store) return;
+        try {
+            if (typeof store.refreshCatalog === 'function') await store.refreshCatalog();
+            else if (typeof store.loadCatalog === 'function') await store.loadCatalog(undefined, { force: true });
+        } catch (error) {
+            console.warn('Soraya: store refresh failed', error);
+        }
+        renderExplore();
+    });
+    $(document).on('click', '#ton-explore [data-action="store-manage"]', () => openStore());
+    $(document).on('click', '#ton-explore [data-action="worlds-manage"]', () => { closeAllDrawers(); toggleDrawer('worlds'); });
+    $(document).on('click', '#ton-explore [data-action="world-cover"]', function (event) {
+        event.stopPropagation();
+        pickWorldCover(this.getAttribute('data-world'));
+    });
+    $(document).on('click', '#ton-explore [data-action="world-cover-remove"]', function (event) {
+        event.stopPropagation();
+        setWorldCover(this.getAttribute('data-world'), '');
+        renderWorlds();
     });
     $(document).on('click', '#ton-explore .ton-hero-btn', function () { openCharacter($(this).attr('data-chid')); });
     $(document).on('click', '#ton-side .ton-chat-item', function () { openCharacter($(this).data('chid')); });
@@ -1261,10 +1655,19 @@ function bindEvents() {
     });
     $(document).on('click', '#ton-explore .ton-chip', function () {
         state.filter = String($(this).data('filter'));
-        renderChips(); renderGrid();
+        renderChips(); renderRecentCharacters();
     });
     $(document).on('input', '#ton-explore .ton-search input', function () {
-        state.search = this.value; renderGrid();
+        state.search = this.value;
+        renderSuggested();
+        renderRecentCharacters();
+        renderWorlds();
+    });
+
+    document.addEventListener('soraya-store-change', () => {
+        bindStore();
+        if (state.view === 'explore') renderExplore();
+        else if (state.view === 'profile') renderProfilePage();
     });
 
     const { eventSource, eventTypes } = ctx();
@@ -1279,6 +1682,12 @@ function bindEvents() {
     });
     for (const ev of [eventTypes.CHARACTER_EDITED, eventTypes.CHARACTER_DELETED, eventTypes.CHARACTER_RENAMED, eventTypes.CHARACTER_PAGE_LOADED]) {
         if (ev) eventSource.on(ev, () => { if (state.view === 'explore') renderExplore(); else if (state.view === 'profile') renderProfilePage(); });
+    }
+    if (eventTypes.WORLDINFO_UPDATED) {
+        eventSource.on(eventTypes.WORLDINFO_UPDATED, () => {
+            worldInfoCache.clear();
+            if (state.view === 'explore') renderWorlds();
+        });
     }
     for (const ev of ['MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_DELETED', 'MESSAGE_SWIPED', 'GENERATION_STARTED', 'GENERATION_ENDED', 'GENERATION_STOPPED', 'CHARACTER_MESSAGE_RENDERED', 'USER_MESSAGE_RENDERED']) {
         if (!eventTypes[ev]) continue;

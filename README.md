@@ -8,6 +8,8 @@ The interface follows the language selected in SillyTavern. Persian uses a right
 
 ## What's new
 
+- **Explore shelves** — the page now has three rows: **Soraya's picks** from the Soraya Store catalog, **recent characters**, and **worlds & lorebooks**. Store cards import with one click; local worlds open their World Info entry.
+- **World covers** — every world/lorebook card can carry an image. Use the camera button on the card to upload a cover; it is stored under the user's files and remembered in the theme settings.
 - **Explore** — redesigned with two-column cards that show each character's tags and the time of its last chat, and a sort switch between last chat and name.
 - **Chats (mobile)** — "Chats" and "Characters" tabs with a search field.
 - **Chat header (mobile)** — the character's name and picture, the current persona, a back button and a character panel button.
